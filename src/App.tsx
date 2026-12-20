@@ -6,6 +6,8 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 import SuperPanel from './pages/SuperPanel';
 import Dashboard from './pages/Dashboard';
+import Avisos from './pages/Avisos';
+import Incidentes from './pages/Incidentes';
 import MapaGps from './pages/MapaGps';
 import Fleet from './pages/Fleet';
 import Clients from './pages/Clients';
@@ -52,6 +54,8 @@ function Gate() {
           <Route path="/flota" element={guard('flota', <Fleet />)} />
           <Route path="/mapa" element={guard('flota', <MapaGps />)} />
           <Route path="/reservas" element={guard('reservas', <Reservations />)} />
+          <Route path="/avisos" element={guard('reservas', <Avisos />)} />
+          <Route path="/incidentes" element={guard('reservas', <Incidentes />)} />
           <Route path="/clientes" element={guard('clientes', <Clients />)} />
           <Route path="/caja" element={guard('caja', <Caja />)} />
           <Route path="/mantenimiento" element={guard('mantenimiento', <Maintenance />)} />

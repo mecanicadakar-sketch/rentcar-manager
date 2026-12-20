@@ -5,6 +5,7 @@ import type { Expense, Moneda } from '../lib/types';
 import { Btn, Field, Modal, inp, useUi } from './ui';
 import { vName } from '../lib/logic';
 import { todayStr } from '../lib/format';
+import { MoneyInput, NumInput } from './NumInput';
 
 export const CAT_GASTO = ['Cambio de aceite', 'Filtros', 'Neumáticos', 'Frenos', 'Reparación', 'Servicio preventivo', 'Repuestos', 'Mano de obra', 'Otros'];
 
@@ -30,8 +31,8 @@ export default function ExpenseForm({ expense, onClose }: { expense?: Expense; o
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Vehículo" req><select className={inp} value={f.vehicle_id} onChange={set('vehicle_id')}><option value="">Elegí un vehículo…</option>{vehicles.map(v => <option key={v.id} value={v.id}>{vName(v)} · {v.matricula}</option>)}</select></Field>
         <Field label="Tipo"><select className={inp} value={f.categoria} onChange={set('categoria')}>{CAT_GASTO.map(c => <option key={c}>{c}</option>)}</select></Field>
-        <Field label="Fecha" req><input className={inp} type="date" value={f.fecha} onChange={set('fecha')} /></Field><Field label="Kilometraje"><input className={inp} type="number" min={0} value={f.km} onChange={set('km')} /></Field>
-        <Field label="Repuestos"><input className={inp} type="number" min={0} value={f.repuestos} onChange={set('repuestos')} /></Field><Field label="Mano de obra"><input className={inp} type="number" min={0} value={f.mano_obra} onChange={set('mano_obra')} /></Field>
+        <Field label="Fecha" req><input className={inp} type="date" value={f.fecha} onChange={set('fecha')} /></Field><Field label="Kilometraje"><NumInput value={f.km} onChange={v => setF({ ...f, km: v })} /></Field>
+        <Field label="Repuestos"><MoneyInput moneda={f.moneda} value={f.repuestos} onChange={v => setF({ ...f, repuestos: v })} /></Field><Field label="Mano de obra"><MoneyInput moneda={f.moneda} value={f.mano_obra} onChange={v => setF({ ...f, mano_obra: v })} /></Field>
         <Field label="Moneda"><select className={inp} value={f.moneda} onChange={set('moneda')}><option>PYG</option><option>USD</option></select></Field><Field label="Descripción"><input className={inp} value={f.descripcion} onChange={set('descripcion')} /></Field>
       </div>
     </Modal>

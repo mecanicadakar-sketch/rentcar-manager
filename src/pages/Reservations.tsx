@@ -7,10 +7,13 @@ import { Badge, Btn, Empty, Field, Modal, Table, inp, useUi } from '../component
 import { Timeline, clsOf } from '../components/Timeline';
 import PaymentForm from '../components/PaymentForm';
 import CheckForm from '../components/CheckForm';
+import Recargos from '../components/Recargos';
+import ExtenderForm from '../components/ExtenderForm';
 import { ClientModal } from './Clients';
 import { addDaysStr, fmtDT, fmtN, fromLocalInput, money, todayStr, toLocalInput } from '../lib/format';
 import { calcPrecio, cName, conv, resumenPago, vName } from '../lib/logic';
 import { contratoPDF, inspeccionPDF } from '../lib/pdf';
+import { MoneyInput } from '../components/NumInput';
 
 const ESTADOS: EstadoReserva[] = ['Pendiente', 'Confirmada', 'Activa', 'Finalizada', 'Cancelada'];
 interface RF { id?: string; tipo: TipoReserva; estado: EstadoReserva; vehicle_id: string; client_id: string; inicio: string; fin: string; moneda: Moneda; precio_total: string; garantia_prevista: string; obs: string; touched: boolean }
@@ -22,7 +25,7 @@ export default function Reservations() {
   const [q, setQ] = useState(''); const [fe, setFe] = useState('');
   const [form, setForm] = useState<RF | null>(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const [detail, setDetail] = useState<string | null>(null); const [check, setCheck] = useState<{ id: string; mode: 'out' | 'in' } | null>(null);
-  const [pay, setPay] = useState<string | null>(null); const [clientFor, setClientFor] = useState<string | null>(null); const [link, setLink] = useState('');
+  const [pay, setPay] = useState<string | null>(null); const [ext, setExt] = useState<string | null>(null); const [clientFor, setClientFor] = useState<string | null>(null); const [link, setLink] = useState('');
 
   const blank = (o: Partial<RF> = {}): RF => ({ tipo: 'alquiler', estado: 'Confirmada', vehicle_id: '', client_id: '', inicio: todayStr() + 'T09:00', fin: addDaysStr(todayStr(), 1) + 'T09:00', moneda: 'PYG', precio_total: '', garantia_prevista: '', obs: '', touched: false, ...o });
   const recalc = (f: RF): RF => {
@@ -101,15 +104,15 @@ export default function Reservations() {
             <Field label="Devolución (fecha y hora)" req><input className={inp} type="datetime-local" value={f.fin} onChange={e => upd({ fin: e.target.value })} /></Field>
             {f.tipo === 'alquiler' && <>
               <Field label="Moneda"><select className={inp} value={f.moneda} onChange={e => upd({ moneda: e.target.value as Moneda, touched: false })}><option>PYG</option><option>USD</option></select></Field>
-              <Field label="Precio total del alquiler"><input className={inp} type="number" min={0} step="any" value={f.precio_total} onChange={e => setForm({ ...f, precio_total: e.target.value, touched: true })} /></Field>
-              <Field label="Depósito de garantía previsto"><input className={inp} type="number" min={0} step="any" value={f.garantia_prevista} onChange={e => setForm({ ...f, garantia_prevista: e.target.value })} /></Field></>}
+              <Field label="Precio total del alquiler"><MoneyInput moneda={f.moneda} value={f.precio_total} onChange={v => setForm({ ...f, precio_total: v, touched: true })} /></Field>
+              <Field label="Depósito de garantía previsto"><MoneyInput moneda={f.moneda} value={f.garantia_prevista} onChange={v => setForm({ ...f, garantia_prevista: v })} /></Field></>}
             <Field label="Observaciones" full><textarea className={inp} rows={2} value={f.obs} onChange={e => setForm({ ...f, obs: e.target.value })} /></Field>
           </div>
           <p className="mt-2 text-xs text-slate-400">El sistema rechaza cualquier reserva confirmada o activa que se superponga con otra del mismo vehículo.</p>
         </Modal>
       )}
 
-      {r && !check && !pay && !clientFor && (() => {
+      {r && !check && !pay && !ext && !clientFor && (() => {
         const v = d.vehicles.find(x => x.id === r.vehicle_id); const c = d.clients.find(x => x.id === r.client_id); const alq = r.tipo === 'alquiler'; const s = resumenPago(r, d.payments, tc);
         const rec = r.checkout && r.checkin ? r.checkin.km - r.checkout.km : null;
         const kv = (l: string, x: React.ReactNode) => <div className="rounded-lg bg-slate-50 px-3 py-2"><small className="block text-[11.5px] text-slate-500">{l}</small><b className="text-sm">{x}</b></div>;
@@ -120,6 +123,7 @@ export default function Reservations() {
               {alq && editIns && r.estado === 'Confirmada' && <Btn onClick={() => setCheck({ id: r.id, mode: 'out' })}>Check-out: entregar vehículo</Btn>}
               {alq && editIns && r.estado === 'Activa' && <Btn onClick={() => setCheck({ id: r.id, mode: 'in' })}>Check-in: recibir vehículo</Btn>}
               {alq && edit && !['Cancelada', 'Finalizada'].includes(r.estado) && <Btn variant="sec" onClick={() => setPay(r.id)}>Registrar pago</Btn>}
+              {alq && edit && ['Confirmada', 'Activa'].includes(r.estado) && <Btn variant="sec" onClick={() => setExt(r.id)}>Extender / cambiar devolución</Btn>}
               {alq && c && v && <Btn variant="sec" onClick={() => contratoPDF(r, v, c, d.settings)}>📄 Contrato PDF</Btn>}
               {alq && v && r.checkout && <Btn variant="sec" onClick={() => inspeccionPDF(r, v, c, d.settings).catch(e => toast(String(e), true))}>📄 Informe entrega/recepción</Btn>}
               {edit && r.estado !== 'Finalizada' && <Btn variant="sec" onClick={() => openEdit(r)}>Editar</Btn>}
@@ -128,7 +132,7 @@ export default function Reservations() {
             </>}>
             <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {kv('Estado', <Badge text={alq ? r.estado : clsOf(r)} />)}{alq && kv('Cliente', cName(c, r))}{kv('Vehículo', `${vName(v)} · ${v?.matricula || ''}`)}{kv('Salida', fmtDT(r.inicio))}{kv('Devolución', fmtDT(r.fin))}
-              {alq && <>{kv('Total', money(r.precio_total, r.moneda))}{kv('Pagado', money(s.pagado, s.m))}{kv('Saldo', <span className={s.saldo > 0.5 ? 'text-red-600' : 'text-green-600'}>{money(s.saldo, s.m)}</span>)}{kv('Garantía retenida', money(s.garantia, s.m))}</>}
+              {alq && <>{kv(s.recargos > 0 ? 'Total (con recargos)' : 'Total', money(s.total, r.moneda))}{kv('Pagado', money(s.pagado, s.m))}{kv('Saldo', <span className={s.saldo > 0.5 ? 'text-red-600' : 'text-green-600'}>{money(s.saldo, s.m)}</span>)}{kv('Garantía retenida', money(s.garantia, s.m))}</>}
               {r.checkout && kv('Salida: km / combustible', `${fmtN(r.checkout.km)} km · ${r.checkout.combustible}`)}{r.checkin && kv('Entrada: km / combustible', `${fmtN(r.checkin.km)} km · ${r.checkin.combustible}`)}{rec !== null && kv('Km recorridos', fmtN(rec) + ' km')}
               {r.checkin && (r.checkin.danos || []).length > 0 && kv('Daños nuevos', (r.checkin.danos || []).length)}
             </div>
@@ -141,6 +145,8 @@ export default function Reservations() {
                   <Btn size="sm" variant="sec" disabled={!link} onClick={() => patch(r.id, { client_id: link }, 'Cliente vinculado')}>Vincular</Btn></div>}
               </div>
             )}
+            {alq && <Recargos r={r} edit={edit || editIns} />}
+            {alq && (r.historial || []).length > 0 && <div className="mb-4"><h3 className="mb-2 font-bold text-navy">Cambios de fecha</h3><ul className="space-y-1 text-sm text-slate-600">{[...r.historial].reverse().map((h, i) => <li key={i} className="rounded-lg bg-slate-50 px-3 py-1.5"><b>{h.tipo}</b> · {fmtDT(h.fecha)}: devolución {fmtDT(h.fin_anterior)} → <b>{fmtDT(h.fin_nuevo)}</b> · precio {money(h.precio_anterior, r.moneda)} → <b>{money(h.precio_nuevo, r.moneda)}</b>{h.nota && <span className="text-slate-500"> · {h.nota}</span>}</li>)}</ul></div>}
             {alq && <><h3 className="mb-2 font-bold text-navy">Movimientos de pago</h3>
               {s.ps.length ? <Table head={['Fecha', 'Tipo', 'Método', 'Monto', '']}>{[...s.ps].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(p => <tr key={p.id}><td>{p.fecha.split('-').reverse().join('/')}</td><td>{p.tipo}{p.nota && <div className="text-xs text-slate-500">{p.nota}</div>}</td><td>{p.metodo}</td><td>{money(p.monto, p.moneda)}</td><td>{edit && <Btn size="sm" variant="sec" onClick={async () => { if (await confirm('¿Quitar este movimiento de pago?', 'Quitar')) { const { error } = await supabase.from('payments').delete().eq('id', p.id); if (error) toast(errMsg(error), true); else { toast('Movimiento quitado'); d.reload(); } } }}>Quitar</Btn>}</td></tr>)}</Table> : <p className="text-sm text-slate-400">Sin pagos registrados.</p>}</>}
           </Modal>
@@ -148,6 +154,7 @@ export default function Reservations() {
       })()}
       {check && (() => { const x = d.reservations.find(y => y.id === check.id); return x ? <CheckForm r={x} mode={check.mode} onClose={() => setCheck(null)} onDone={() => setCheck(null)} /> : null; })()}
       {pay && <PaymentForm reservationId={pay} onClose={() => setPay(null)} />}
+      {ext && (() => { const x = d.reservations.find(y => y.id === ext); return x ? <ExtenderForm r={x} onClose={() => setExt(null)} /> : null; })()}
       {clientFor && (() => { const x = d.reservations.find(y => y.id === clientFor); return x ? <ClientModal initial={{ nombre: x.solicitante?.nombre, cedula: x.solicitante?.cedula, telefono: x.solicitante?.telefono, whatsapp: x.solicitante?.telefono, email: x.solicitante?.email }} onClose={() => setClientFor(null)} onSaved={async id => { setClientFor(null); await patch(x.id, { client_id: id, estado: 'Confirmada' }, 'Cliente creado y reserva confirmada'); }} /> : null; })()}
     </div>
   );

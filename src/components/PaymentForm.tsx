@@ -5,6 +5,7 @@ import type { Moneda, TipoPago } from '../lib/types';
 import { Btn, Field, Modal, inp, useUi } from './ui';
 import { cName, conv, resumenPago, vName } from '../lib/logic';
 import { fmtDate, money, todayStr } from '../lib/format';
+import { MoneyInput } from './NumInput';
 
 export const METODOS = ['Efectivo', 'Transferencia', 'Tarjeta', 'Cheque', 'Otro'];
 export const TIPOS_PAGO: TipoPago[] = ['Seña', 'Pago', 'Garantía', 'Devolución de garantía', 'Gasto adicional'];
@@ -38,7 +39,7 @@ export default function PaymentForm({ reservationId, onClose, onSaved }: { reser
         <Field label="Reserva" full req><select className={inp} value={f.reservation_id} disabled={!!reservationId} onChange={e => setF({ ...f, reservation_id: e.target.value, ...sug(e.target.value) })}>{(reservationId ? [r0] : rs).map(r => <option key={r.id} value={r.id}>{rLabel(r, d)}</option>)}</select></Field>
         <Field label="Tipo"><select className={inp} value={f.tipo} onChange={set('tipo')}>{TIPOS_PAGO.map(t => <option key={t}>{t}</option>)}</select></Field>
         <Field label="Fecha" req><input className={inp} type="date" value={f.fecha} onChange={set('fecha')} /></Field>
-        <Field label="Monto" req><input className={inp} type="number" min={0} step="any" value={f.monto} onChange={set('monto')} /></Field>
+        <Field label="Monto" req><MoneyInput moneda={f.moneda} value={f.monto} onChange={v => setF({ ...f, monto: v })} /></Field>
         <Field label="Moneda"><select className={inp} value={f.moneda} onChange={set('moneda')}><option>PYG</option><option>USD</option></select></Field>
         <Field label="Método de pago"><select className={inp} value={f.metodo} onChange={set('metodo')}>{METODOS.map(t => <option key={t}>{t}</option>)}</select></Field>
         <Field label="Nota"><input className={inp} value={f.nota} onChange={set('nota')} /></Field>

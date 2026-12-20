@@ -7,6 +7,7 @@ import { Badge, Btn, Empty, Field, Modal, Section, Table, inp, useUi } from '../
 import { PhotoField, StorageImg } from '../components/Media';
 import { cName, vName, vStatus } from '../lib/logic';
 import { diffDaysStr, fmtDT, fmtDate, fmtN, money, num, todayStr } from '../lib/format';
+import { MoneyInput, NumInput } from '../components/NumInput';
 
 const COMB = ['Nafta', 'Diésel', 'Híbrido', 'Eléctrico', 'GNC', 'Flex'];
 const CATS = ['Económico', 'Compacto', 'Sedán', 'SUV', 'Pick-up', 'Van', 'Premium'];
@@ -93,15 +94,15 @@ export default function Fleet() {
             <Section>Características</Section>
             <Field label="Combustible"><select className={inp} value={f.combustible} onChange={set('combustible')}>{COMB.map(x => <option key={x}>{x}</option>)}</select></Field>
             <Field label="Transmisión"><select className={inp} value={f.transmision} onChange={set('transmision')}><option>Manual</option><option>Automática</option></select></Field>
-            <Field label="Kilometraje actual" req><input className={inp} type="number" min={0} value={f.km} onChange={set('km')} /></Field><Field label="Capacidad de pasajeros"><input className={inp} type="number" min={1} value={f.pasajeros} onChange={set('pasajeros')} /></Field>
+            <Field label="Kilometraje actual" req><NumInput value={f.km} onChange={v => setForm({ ...form, f: { ...f, km: v } })} /></Field><Field label="Capacidad de pasajeros"><NumInput value={f.pasajeros} onChange={v => setForm({ ...form, f: { ...f, pasajeros: v } })} /></Field>
             <Field label="Categoría"><select className={inp} value={f.categoria} onChange={set('categoria')}>{CATS.map(x => <option key={x}>{x}</option>)}</select></Field>
             <Field label="Estado (Reservado y Alquilado se calculan solos)"><select className={inp} value={f.estado} onChange={set('estado')}><option>Disponible</option><option>En taller</option><option>Inactivo</option></select></Field>
             <Section>Tarifas (Gs.)</Section>
-            <Field label="Precio por día" req><input className={inp} type="number" min={0} value={f.precio_dia} onChange={set('precio_dia')} /></Field><Field label="Precio semanal"><input className={inp} type="number" min={0} value={f.precio_semana} onChange={set('precio_semana')} /></Field><Field label="Precio mensual"><input className={inp} type="number" min={0} value={f.precio_mes} onChange={set('precio_mes')} /></Field>
+            <Field label="Precio por día" req><MoneyInput value={f.precio_dia} onChange={v => setForm({ ...form, f: { ...f, precio_dia: v } })} /></Field><Field label="Precio semanal"><MoneyInput value={f.precio_semana} onChange={v => setForm({ ...form, f: { ...f, precio_semana: v } })} /></Field><Field label="Precio mensual"><MoneyInput value={f.precio_mes} onChange={v => setForm({ ...form, f: { ...f, precio_mes: v } })} /></Field>
             <Section>Documentos y mantenimiento</Section>
             <Field label="Compañía de seguro"><input className={inp} value={f.seguro_cia} onChange={set('seguro_cia')} /></Field><Field label="Vencimiento del seguro"><input className={inp} type="date" value={f.seguro_vence} onChange={set('seguro_vence')} /></Field>
             <Field label="Vencimiento de la habilitación"><input className={inp} type="date" value={f.hab_vence} onChange={set('hab_vence')} /></Field><span />
-            <Field label="Mantenimiento cada (km)"><input className={inp} type="number" min={0} value={f.mant_cada_km} onChange={set('mant_cada_km')} /></Field><Field label="Km del último mantenimiento"><input className={inp} type="number" min={0} value={f.ult_mant_km} onChange={set('ult_mant_km')} /></Field>
+            <Field label="Mantenimiento cada (km)"><NumInput value={f.mant_cada_km} onChange={v => setForm({ ...form, f: { ...f, mant_cada_km: v } })} /></Field><Field label="Km del último mantenimiento"><NumInput value={f.ult_mant_km} onChange={v => setForm({ ...form, f: { ...f, ult_mant_km: v } })} /></Field>
             <Section>Rastreo GPS (opcional)</Section>
             <Field label="IMEI del GPS (15 dígitos, está impreso en el aparato)"><input className={inp} inputMode="numeric" value={f.gps_imei} onChange={set('gps_imei')} /></Field><Field label="Número del chip (SIM)"><input className={inp} value={f.gps_sim} onChange={set('gps_sim')} /></Field>
             <Field label="Operadora del chip"><input className={inp} value={f.gps_operadora} onChange={set('gps_operadora')} /></Field><span />

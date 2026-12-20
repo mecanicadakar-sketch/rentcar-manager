@@ -15,7 +15,8 @@ export const Card = ({ title, children, className = '', right }: { title?: strin
 );
 const BADGE: Record<string, string> = {
   Disponible: 'bg-green-600', Reservado: 'bg-blue-600', Alquilado: 'bg-violet-600', 'En taller': 'bg-red-600', Inactivo: 'bg-slate-500',
-  Pendiente: 'bg-amber-500', Confirmada: 'bg-blue-600', Activa: 'bg-violet-600', Finalizada: 'bg-slate-500', Cancelada: 'bg-slate-400', Bloqueo: 'bg-slate-700', Mantenimiento: 'bg-red-600'
+  Pendiente: 'bg-amber-500', Confirmada: 'bg-blue-600', Activa: 'bg-violet-600', Finalizada: 'bg-slate-500', Cancelada: 'bg-slate-400', Bloqueo: 'bg-slate-700', Mantenimiento: 'bg-red-600',
+  'Cargado al cliente': 'bg-blue-600', 'Descontado de garantía': 'bg-violet-600', 'Absorbido por la agencia': 'bg-slate-600', Cerrado: 'bg-slate-500'
 };
 export const Badge = ({ text }: { text: string }) => <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold text-white ${BADGE[text] || 'bg-slate-500'}`}>{text}</span>;
 export const Empty = ({ children }: { children: ReactNode }) => <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">{children}</div>;

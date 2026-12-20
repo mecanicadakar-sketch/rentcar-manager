@@ -9,6 +9,7 @@ import { Signature } from './Signature';
 import { CarDiagram, TIPOS_DANO } from './CarDiagram';
 import { fmtN, nowIso, todayStr } from '../lib/format';
 import { vName } from '../lib/logic';
+import { MoneyInput, NumInput } from './NumInput';
 
 const COMB = ['Lleno', '3/4', '1/2', '1/4', 'Reserva'];
 const ESTADO = ['Excelente', 'Bueno', 'Regular', 'Malo'];
@@ -48,7 +49,7 @@ export default function CheckForm({ r, mode, onClose, onDone }: { r: Reservation
     <Modal title={mode === 'out' ? `Check-out · Entrega · ${vName(v)}` : `Check-in · Recepción · ${vName(v)}`} wide onClose={onClose} footer={<><Btn variant="sec" onClick={onClose}>Cancelar</Btn><Btn disabled={busy} onClick={save}>{mode === 'out' ? 'Entregar y iniciar alquiler' : 'Recibir y finalizar'}</Btn></>}>
       {err && <div className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</div>}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={mode === 'out' ? 'Kilometraje inicial' : 'Kilometraje final'} req><input className={inp} type="number" min={0} value={km} onChange={e => setKm(e.target.value)} /></Field>
+        <Field label={mode === 'out' ? 'Kilometraje inicial' : 'Kilometraje final'} req><NumInput value={km} onChange={setKm} /></Field>
         <Field label={mode === 'out' ? 'Nivel de combustible' : 'Combustible de devolución'}><select className={inp} value={comb} onChange={e => setComb(e.target.value)}>{COMB.map(x => <option key={x}>{x}</option>)}</select></Field>
         <Field label="Estado exterior"><select className={inp} value={ext} onChange={e => setExt(e.target.value)}>{ESTADO.map(x => <option key={x}>{x}</option>)}</select></Field>
         <Field label="Estado interior"><select className={inp} value={int} onChange={e => setInt(e.target.value)}>{ESTADO.map(x => <option key={x}>{x}</option>)}</select></Field>
@@ -67,7 +68,7 @@ export default function CheckForm({ r, mode, onClose, onDone }: { r: Reservation
         <Field label="Fotografías (podés tomarlas con la cámara del celular)" full><PhotoField bucket="inspecciones" folder={`${agencyId}/${r.id}`} value={fotos} onChange={setFotos} /></Field>
         <Field label="Observaciones" full><textarea className={inp} rows={2} value={obs} onChange={e => setObs(e.target.value)} /></Field>
         {mode === 'in' && <>
-          <Field label={`Multas y gastos adicionales (${r.moneda})`}><input className={inp} type="number" min={0} value={multas} onChange={e => setMultas(e.target.value)} /></Field>
+          <Field label={`Multas y gastos adicionales (${r.moneda})`}><MoneyInput moneda={r.moneda} value={multas} onChange={setMultas} /></Field>
           <Field label="Detalle"><input className={inp} value={multasDesc} onChange={e => setMultasDesc(e.target.value)} placeholder="Ej: multa de tránsito, limpieza" /></Field>
           {Number(multas) > 0 && <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={cobrar} onChange={e => setCobrar(e.target.checked)} />Registrar como cobrado ahora (suma a los ingresos de caja)</label>}
         </>}

@@ -1,7 +1,7 @@
 export const PLACEHOLDERS = [
   'agencia_nombre', 'agencia_ruc', 'agencia_direccion', 'agencia_telefono', 'representante', 'ciudad', 'fecha_hoy',
   'cliente_nombre', 'cliente_cedula', 'cliente_licencia', 'cliente_licencia_vence', 'cliente_telefono', 'cliente_domicilio',
-  'vehiculo', 'matricula', 'chasis', 'color', 'fecha_entrega', 'fecha_devolucion', 'dias', 'precio_total', 'garantia', 'numero'
+  'vehiculo', 'matricula', 'chasis', 'color', 'fecha_entrega', 'fecha_devolucion', 'dias', 'precio_total', 'garantia', 'numero', 'km_incluidos', 'precio_km_extra'
 ];
 
 /** Plantilla por defecto. Editable en Configuración. Conviene que la revise un abogado antes de usarla. */

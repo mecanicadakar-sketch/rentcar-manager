@@ -8,7 +8,15 @@ export interface AgencyResumen { agency_id: string; vehiculos: number; clientes:
 export interface Profile { id: string; agency_id: string; usuario: string; email: string | null; nombre: string | null; rol: Rol; activo: boolean; created_at: string }
 export interface Permission { agency_id?: string; rol: Rol; modulo: string; ver: boolean; editar: boolean }
 export interface Agencia { nombre?: string; ruc?: string; telefono?: string; whatsapp?: string; email?: string; direccion?: string; ciudad?: string; representante?: string }
-export interface Settings { id: number; agencia: Agencia; tipo_cambio: number; contrato_plantilla: string | null }
+export interface Politicas { km_incluidos_dia?: number; precio_km_extra?: number; tolerancia_min?: number; atraso_modo?: 'hora' | 'dia'; limpieza_monto?: number; combustible_cuarto?: number }
+export interface Settings { id: number; agencia: Agencia; tipo_cambio: number; contrato_plantilla: string | null; politicas: Politicas; mensajes: Record<string, string> }
+export type TipoRecargo = 'Atraso' | 'Kilometraje' | 'Combustible' | 'Limpieza' | 'Multa' | 'Siniestro' | 'Otro';
+export const TIPOS_RECARGO: TipoRecargo[] = ['Atraso', 'Kilometraje', 'Combustible', 'Limpieza', 'Multa', 'Siniestro', 'Otro'];
+export interface Recargo { id: string; tipo: TipoRecargo; descripcion: string; monto: number; fecha: string; incident_id?: string }
+export interface Cambio { fecha: string; tipo: string; fin_anterior: string; fin_nuevo: string; precio_anterior: number; precio_nuevo: number; nota?: string }
+export type EstadoIncidente = 'Pendiente' | 'Cargado al cliente' | 'Descontado de garantía' | 'Absorbido por la agencia' | 'Cerrado';
+export const ESTADOS_INCIDENTE: EstadoIncidente[] = ['Pendiente', 'Cargado al cliente', 'Descontado de garantía', 'Absorbido por la agencia', 'Cerrado'];
+export interface Incident { id: string; vehicle_id: string; reservation_id: string | null; client_id: string | null; tipo: 'multa' | 'siniestro' | 'otro'; fecha: string; descripcion: string | null; lugar: string | null; monto: number; moneda: Moneda; estado: EstadoIncidente; fotos: string[]; created_at: string }
 
 export interface Vehicle {
   id: string; codigo: string; marca: string; modelo: string; anio: number | null; matricula: string; color: string | null;
@@ -32,6 +40,7 @@ export interface Reservation {
   moneda: Moneda; precio_total: number; garantia_prevista: number; obs: string | null; origen: string;
   solicitante: { nombre?: string; cedula?: string; telefono?: string; email?: string } | null;
   checkout: Inspection | null; checkin: Inspection | null; created_at: string;
+  recargos: Recargo[]; historial: Cambio[]; avisos: Record<string, string>;
 }
 export type TipoPago = 'Seña' | 'Pago' | 'Garantía' | 'Devolución de garantía' | 'Gasto adicional';
 export interface Payment { id: string; reservation_id: string; tipo: TipoPago; monto: number; moneda: Moneda; metodo: string; fecha: string; nota: string | null; created_at: string }

@@ -33,7 +33,8 @@ export function contratoPDF(r: Reservation, v: Vehicle, c: Client, s: Settings) 
     agencia_nombre: a.nombre || '', agencia_ruc: a.ruc || '', agencia_direccion: a.direccion || '', agencia_telefono: a.telefono || '', representante: a.representante || '', ciudad: a.ciudad || '',
     fecha_hoy: fmtDate(todayStr()), cliente_nombre: c.nombre, cliente_cedula: c.cedula, cliente_licencia: c.licencia || '-', cliente_licencia_vence: fmtDate(c.lic_vence),
     cliente_telefono: c.telefono || '-', cliente_domicilio: c.direccion || '-', vehiculo: `${v.marca} ${v.modelo} ${v.anio || ''}`.trim(), matricula: v.matricula, chasis: v.chasis || '-', color: v.color || '-',
-    fecha_entrega: fmtDT(r.inicio), fecha_devolucion: fmtDT(r.fin), dias: String(diasAlquiler(r)), precio_total: money(r.precio_total, r.moneda), garantia: money(r.garantia_prevista, r.moneda), numero: pad(r.numero)
+    fecha_entrega: fmtDT(r.inicio), fecha_devolucion: fmtDT(r.fin), dias: String(diasAlquiler(r)), precio_total: money(r.precio_total, r.moneda), garantia: money(r.garantia_prevista, r.moneda), numero: pad(r.numero),
+    km_incluidos: s.politicas?.km_incluidos_dia ? `${fmtN(s.politicas.km_incluidos_dia)} km por día` : 'sin límite', precio_km_extra: s.politicas?.precio_km_extra ? money(s.politicas.precio_km_extra) + ' por km' : 'no aplica'
   };
   let y = 46;
   const box = (title: string, rows: [string, string][]) => {

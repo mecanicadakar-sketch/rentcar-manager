@@ -35,3 +35,12 @@ La app lee la ubicación desde un servidor [Traccar](https://www.traccar.org). S
 5. Aparece **Mapa GPS** en el menú (mapa OpenStreetMap, botón a Google Maps, velocidad, último reporte y aviso "sin señal" pasadas 6 horas).
 
 Comprar GPS 4G compatibles con Traccar y configurarles la dirección del servidor Traccar (por SMS o con la app del fabricante).
+
+## Recargos, extensiones, avisos y multas
+Ejecutar **una vez** en Supabase → SQL Editor el archivo `supabase/mejoras.sql` (en instalaciones nuevas ya viene dentro de `schema.sql`). Hacerlo ANTES de usar estas funciones.
+
+- **Extender / cambiar devolución** (detalle de la reserva): recalcula el precio sumando solo la diferencia de tarifa, deja historial y no permite pisar otra reserva del mismo vehículo.
+- **Recargos** (detalle de la reserva): atraso, kilómetros excedidos, combustible faltante, limpieza, multas. El botón *Calcular recargos sugeridos* usa las **políticas de Configuración** y siempre se revisan antes de cobrar. Los recargos se suman al saldo.
+- **Multas y siniestros** (menú): registro por vehículo y reserva, con fotos. Se pueden *cargar al cliente*, *descontar de la garantía* o *absorber*. Las multas pendientes aparecen en Alertas.
+- **Avisos WhatsApp** (menú): lista de confirmaciones, entregas, devoluciones, atrasos y saldos a avisar. Abre WhatsApp con el mensaje escrito y la persona toca *Enviar* (no es un envío automático). Los textos se editan en Configuración. Los números locales se interpretan como Paraguay (595).
+- Los importes se escriben con separador de miles y prefijo `Gs.` / `US$`.
