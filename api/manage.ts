@@ -10,7 +10,7 @@
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
-import { leerTraccar, limpiarUrl } from './_traccar';
+import { leerTraccar, limpiarUrl } from './_traccar.js';
 
 const DOMAIN = 'rentcar-manager.app';
 const ROLES = ['administrador', 'gerente', 'empleado', 'operador'];
