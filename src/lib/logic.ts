@@ -23,7 +23,7 @@ export function vStatus(v: Vehicle, reservations: Reservation[]): VStatus {
   return 'Disponible';
 }
 /** Tarifa: meses + semanas + días, con el precio que corresponda de cada vehículo. */
-export function calcPrecio(v: Vehicle | undefined, inicioIso: string, finIso: string): number {
+export function calcPrecio(v: Pick<Vehicle, 'precio_dia' | 'precio_semana' | 'precio_mes'> | undefined, inicioIso: string, finIso: string): number {
   if (!v || !inicioIso || !finIso) return 0;
   const h = (T(finIso) - T(inicioIso)) / 36e5; if (h <= 0) return 0;
   let d = Math.ceil(h / 24); const m = Math.floor(d / 30); d -= m * 30; const w = Math.floor(d / 7); d -= w * 7;

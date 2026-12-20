@@ -8,6 +8,7 @@ import { PhotoField, StorageImg } from '../components/Media';
 import { cName, vName, vStatus } from '../lib/logic';
 import { diffDaysStr, fmtDT, fmtDate, fmtN, money, num, todayStr } from '../lib/format';
 import { MoneyInput, NumInput } from '../components/NumInput';
+import CompartirFlota from '../components/CompartirFlota';
 
 const COMB = ['Nafta', 'Diésel', 'Híbrido', 'Eléctrico', 'GNC', 'Flex'];
 const CATS = ['Económico', 'Compacto', 'Sedán', 'SUV', 'Pick-up', 'Van', 'Premium'];
@@ -28,7 +29,7 @@ function chips(v: Vehicle) {
 }
 
 export default function Fleet() {
-  const { vehicles, reservations, expenses, clients, reload } = useData(); const { can, agencyId } = useAuth(); const { toast, confirm } = useUi();
+  const { vehicles, reservations, expenses, clients, reload } = useData(); const { can, agencyId } = useAuth(); const { toast, confirm } = useUi(); const [share, setShare] = useState(false);
   const edit = can('flota', true);
   const [q, setQ] = useState(''); const [fe, setFe] = useState('');
   const [form, setForm] = useState<{ id: string | null; newId: string; f: F } | null>(null);
@@ -65,8 +66,9 @@ export default function Fleet() {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <input className={inp + ' !w-64'} placeholder="Buscar marca, modelo, matrícula…" value={q} onChange={e => setQ(e.target.value)} />
         <select className={inp + ' !w-auto'} value={fe} onChange={e => setFe(e.target.value)}><option value="">Todos los estados</option>{['Disponible', 'Reservado', 'Alquilado', 'En taller', 'Inactivo'].map(s => <option key={s}>{s}</option>)}</select>
-        <div className="flex-1" />{edit && <Btn onClick={() => open()}>+ Nuevo vehículo</Btn>}
+        <div className="flex-1" /><Btn variant="sec" onClick={() => setShare(true)}>🔗 Compartir flota disponible</Btn>{edit && <Btn onClick={() => open()}>+ Nuevo vehículo</Btn>}
       </div>
+      {share && <CompartirFlota onClose={() => setShare(false)} />}
       {list.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {list.map(v => (

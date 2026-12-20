@@ -44,3 +44,6 @@ Ejecutar **una vez** en Supabase → SQL Editor el archivo `supabase/mejoras.sql
 - **Multas y siniestros** (menú): registro por vehículo y reserva, con fotos. Se pueden *cargar al cliente*, *descontar de la garantía* o *absorber*. Las multas pendientes aparecen en Alertas.
 - **Avisos WhatsApp** (menú): lista de confirmaciones, entregas, devoluciones, atrasos y saldos a avisar. Abre WhatsApp con el mensaje escrito y la persona toca *Enviar* (no es un envío automático). Los textos se editan en Configuración. Los números locales se interpretan como Paraguay (595).
 - Los importes se escriben con separador de miles y prefijo `Gs.` / `US$`.
+
+## Compartir la flota disponible con un cliente
+En **Flota** → botón **🔗 Compartir flota disponible**: copiás el enlace (`/reservar/<agencia>`) o lo enviás por WhatsApp. Si cargás fechas, el cliente ve solo los autos libres y el total estimado. El cliente envía una solicitud que queda **Pendiente**; la agencia la confirma.
