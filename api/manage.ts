@@ -29,7 +29,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const caller = au?.user;
   if (!caller) return bad(res, 401, 'Sesión no válida. Volvé a iniciar sesión.');
 
-  const { data: sa } = await admin.from('super_admins').select('email').ilike('email', caller.email || '').maybeSingle();
+  const { data: sa, error: saErr } = await admin.from('super_admins').select('email').eq('email', (caller.email || '').toLowerCase()).maybeSingle();
+  if (saErr) return bad(res, 500, 'La clave SUPABASE_SECRET_KEY de Vercel no es válida o no tiene acceso (' + saErr.message + '). Revisala y hacé Redeploy.');
   const providers: string[] = (caller.app_metadata?.providers as string[]) || [];
   const isSuper = !!sa && providers.includes('google');
   let callerAgency: string | null = null; let callerAdmin = false;
