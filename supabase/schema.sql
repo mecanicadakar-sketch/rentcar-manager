@@ -523,3 +523,11 @@ grant usage, select on all sequences in schema public to authenticated;
 revoke insert, update, delete on public.audit_log from authenticated;
 revoke all on public.super_admins from authenticated;
 grant select on public.super_admins to authenticated;
+
+-- Permisos del rol del servidor (usado por /api/manage con la clave secreta)
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
