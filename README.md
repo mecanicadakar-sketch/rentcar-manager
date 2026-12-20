@@ -24,3 +24,14 @@ App web en español para administrar agencias de alquiler de autos: flota, reser
 - `/api/manage` necesita Vercel (o `vercel dev`); con `npm run dev` solo no funciona crear usuarios.
 - Zona horaria America/Asuncion; moneda principal Gs., con USD y tipo de cambio configurable.
 - La plantilla de contrato debe ser revisada por un abogado.
+
+## Rastreo GPS (Traccar)
+La app lee la ubicación desde un servidor [Traccar](https://www.traccar.org). Se activa **por agencia**, cuando contrata el servicio.
+
+1. **Una sola vez** en Supabase → SQL Editor, ejecutar `supabase/gps.sql` (en instalaciones nuevas ya viene dentro de `schema.sql`).
+2. En Traccar, de la agencia: Cuenta → **Token** → generar token.
+3. En el panel de administrador general: botón **GPS** de la agencia → dirección del servidor (`https://…`) + token → *Guardar y probar*. El token queda solo en el servidor y nunca se muestra.
+4. En cada vehículo (Flota → editar → *Rastreo GPS*): cargar el **IMEI** del aparato. El IMEI es lo que vincula el aparato con el vehículo; el número de chip es solo informativo.
+5. Aparece **Mapa GPS** en el menú (mapa OpenStreetMap, botón a Google Maps, velocidad, último reporte y aviso "sin señal" pasadas 6 horas).
+
+Comprar GPS 4G compatibles con Traccar y configurarles la dirección del servidor Traccar (por SMS o con la app del fabricante).

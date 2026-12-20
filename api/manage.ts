@@ -10,6 +10,7 @@
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
+import { leerTraccar, limpiarUrl } from './_traccar';
 
 const DOMAIN = 'rentcar-manager.app';
 const ROLES = ['administrador', 'gerente', 'empleado', 'operador'];
@@ -33,19 +34,60 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (saErr) return bad(res, 500, 'La clave SUPABASE_SECRET_KEY de Vercel no es válida o no tiene acceso (' + saErr.message + '). Revisala y hacé Redeploy.');
   const providers: string[] = (caller.app_metadata?.providers as string[]) || [];
   const isSuper = !!sa && providers.includes('google');
-  let callerAgency: string | null = null; let callerAdmin = false;
+  let callerAgency: string | null = null; let callerAdmin = false; let callerRol = '';
   if (!isSuper) {
     const { data: p } = await admin.from('profiles').select('agency_id, rol, activo').eq('id', caller.id).maybeSingle();
-    if (p?.activo && p.rol === 'administrador') {
+    if (p?.activo) {
       const { data: ag } = await admin.from('agencies').select('id, activa, vence').eq('id', p.agency_id).maybeSingle();
       const vigente = ag && ag.activa && (!ag.vence || ag.vence >= new Date().toISOString().slice(0, 10));
-      if (vigente) { callerAgency = p.agency_id; callerAdmin = true; }
+      if (vigente) { callerAgency = p.agency_id; callerRol = p.rol; callerAdmin = p.rol === 'administrador'; }
     }
   }
-  if (!isSuper && !callerAdmin) return bad(res, 403, 'No tenés permiso para esta acción.');
+  if (!isSuper && !callerAgency) return bad(res, 403, 'No tenés permiso para esta acción.');
 
   const b = (req.body || {}) as Record<string, string>;
   try {
+    if (['crear_usuario', 'cambiar_password', 'eliminar_usuario'].includes(b.action) && !isSuper && !callerAdmin) return bad(res, 403, 'No tenés permiso para esta acción.');
+
+    if (b.action === 'gps_estado') {
+      if (!isSuper) return bad(res, 403, 'Solo el administrador general.');
+      const { data: c } = await admin.from('gps_config').select('url, activo').eq('agency_id', b.agency_id).maybeSingle();
+      return res.json({ configurado: !!c, url: c?.url || '', activo: c?.activo ?? false });
+    }
+
+    if (b.action === 'gps_guardar') {
+      if (!isSuper) return bad(res, 403, 'Solo el administrador general.');
+      if (!b.agency_id) return bad(res, 400, 'Falta la agencia.');
+      if (b.quitar) { await admin.from('gps_config').delete().eq('agency_id', b.agency_id); return res.json({ ok: true, quitado: true }); }
+      const u = limpiarUrl(b.url || '');
+      if (!/^https?:\/\/[^\s/]+/i.test(u)) return bad(res, 400, 'La dirección del servidor debe empezar con https:// (o http://).');
+      const { data: prev } = await admin.from('gps_config').select('token').eq('agency_id', b.agency_id).maybeSingle();
+      const token = (b.token || '').trim() || prev?.token || '';
+      if (!token) return bad(res, 400, 'Falta el token de Traccar.');
+      const { error } = await admin.from('gps_config').upsert({ agency_id: b.agency_id, url: u, token, activo: b.activo !== 'false' && (b.activo as unknown) !== false, updated_at: new Date().toISOString() });
+      if (error) return bad(res, 400, error.message);
+      try { const r = await leerTraccar(u, token); return res.json({ ok: true, prueba: { ok: true, dispositivos: r.dispositivos } }); }
+      catch (e) { return res.json({ ok: true, prueba: { ok: false, mensaje: (e as Error).message } }); }
+    }
+
+    if (b.action === 'gps_posiciones') {
+      const agency = isSuper ? b.agency_id : callerAgency;
+      if (!agency) return bad(res, 400, 'Falta la agencia.');
+      if (!isSuper && callerRol !== 'administrador') {
+        const { data: perm } = await admin.from('role_permissions').select('ver').eq('agency_id', agency).eq('rol', callerRol).eq('modulo', 'flota').maybeSingle();
+        if (!perm?.ver) return bad(res, 403, 'No tenés permiso para esta acción.');
+      }
+      const { data: c } = await admin.from('gps_config').select('url, token, activo').eq('agency_id', agency).maybeSingle();
+      if (!c || !c.activo) return res.json({ configurado: false, posiciones: [] });
+      const { data: vs } = await admin.from('vehicles').select('id, gps_imei').eq('agency_id', agency).not('gps_imei', 'is', null);
+      const porImei = new Map((vs || []).map(v => [v.gps_imei as string, v.id as string]));
+      if (!porImei.size) return res.json({ configurado: true, posiciones: [] });
+      try {
+        const r = await leerTraccar(c.url, c.token, new Set(porImei.keys()));
+        return res.json({ configurado: true, posiciones: r.posiciones.map(p => ({ ...p, vehicle_id: porImei.get(p.imei) })) });
+      } catch (e) { return res.json({ configurado: true, error: (e as Error).message, posiciones: [] }); }
+    }
+
     if (b.action === 'crear_agencia') {
       if (!isSuper) return bad(res, 403, 'Solo el administrador general puede crear agencias.');
       const usuario = (b.usuario || '').trim().toLowerCase(); const slug = (b.slug || '').trim().toLowerCase();

@@ -18,7 +18,7 @@ export default function UserManager({ agencyId, selfId }: { agencyId: string; se
   const load = useCallback(async () => { const { data } = await supabase.from('profiles').select('*').eq('agency_id', agencyId).order('created_at'); setRows((data as Profile[]) || []); }, [agencyId]);
   useEffect(() => { load(); }, [load]);
 
-  const run = async (fn: () => Promise<void>, ok: string) => { setBusy(true); try { await fn(); toast(ok); await load(); } catch (e) { toast((e as Error).message || errMsg(e), true); } setBusy(false); };
+  const run = async (fn: () => Promise<unknown>, ok: string) => { setBusy(true); try { await fn(); toast(ok); await load(); } catch (e) { toast((e as Error).message || errMsg(e), true); } setBusy(false); };
 
   return (
     <div>

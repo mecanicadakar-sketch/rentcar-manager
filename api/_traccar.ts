@@ -1,0 +1,43 @@
+/** Cliente mínimo de la API de Traccar (solo lectura). El guion bajo evita que Vercel lo publique como función. */
+export interface Pos {
+  imei: string; nombre: string; lat: number; lng: number; velocidad: number; rumbo: number | null;
+  fecha: string | null; estado: string; encendido: boolean | null; bateria: number | null; km: number | null;
+}
+
+export const limpiarUrl = (u: string) => u.trim().replace(/\/+$/, '').replace(/\/api$/, '');
+
+async function get<T>(base: string, path: string, token: string): Promise<T> {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const r = await fetch(base + path, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, signal: ctl.signal });
+    if (r.status === 401 || r.status === 403) throw new Error('Traccar rechazó el token. Generá uno nuevo en Traccar (Cuenta → Token).');
+    if (!r.ok) throw new Error(`Traccar respondió con error ${r.status}.`);
+    return (await r.json()) as T;
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw new Error('Traccar no respondió a tiempo.');
+    if (/fetch failed|ENOTFOUND|ECONNREFUSED/i.test((e as Error).message)) throw new Error('No se pudo conectar con el servidor Traccar. Revisá la dirección.');
+    throw e;
+  } finally { clearTimeout(t); }
+}
+
+interface TDevice { id: number; uniqueId: string; name?: string; status?: string; lastUpdate?: string | null }
+interface TPosition { deviceId: number; latitude: number; longitude: number; speed?: number; course?: number; fixTime?: string; deviceTime?: string; attributes?: Record<string, unknown> }
+
+/** Última posición de cada dispositivo. Si se pasa `imeis`, devuelve solo esos. */
+export async function leerTraccar(url: string, token: string, imeis?: Set<string>): Promise<{ dispositivos: number; posiciones: Pos[] }> {
+  const base = limpiarUrl(url);
+  const [devs, poss] = await Promise.all([get<TDevice[]>(base, '/api/devices', token), get<TPosition[]>(base, '/api/positions', token)]);
+  const porDev = new Map<number, TPosition>(); for (const p of poss) { const a = porDev.get(p.deviceId); if (!a || (p.fixTime || '') >= (a.fixTime || '')) porDev.set(p.deviceId, p); }
+  const out: Pos[] = [];
+  for (const d of devs) {
+    if (imeis && !imeis.has(d.uniqueId)) continue;
+    const p = porDev.get(d.id); if (!p || typeof p.latitude !== 'number' || typeof p.longitude !== 'number') continue;
+    const at = p.attributes || {};
+    out.push({
+      imei: d.uniqueId, nombre: d.name || d.uniqueId, lat: p.latitude, lng: p.longitude, velocidad: Math.round((p.speed || 0) * 1.852), rumbo: typeof p.course === 'number' ? p.course : null,
+      fecha: p.fixTime || p.deviceTime || d.lastUpdate || null, estado: d.status || 'unknown', encendido: typeof at.ignition === 'boolean' ? at.ignition : null,
+      bateria: typeof at.batteryLevel === 'number' ? at.batteryLevel : null, km: typeof at.totalDistance === 'number' ? Math.round(at.totalDistance / 1000) : null
+    });
+  }
+  return { dispositivos: devs.length, posiciones: out };
+}

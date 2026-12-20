@@ -16,6 +16,7 @@ export interface Vehicle {
   categoria: string | null; precio_dia: number; precio_semana: number | null; precio_mes: number | null; seguro_cia: string | null;
   seguro_vence: string | null; hab_vence: string | null; mant_cada_km: number | null; ult_mant_km: number | null;
   estado: 'Disponible' | 'En taller' | 'Inactivo'; fotos: string[]; created_at: string;
+  gps_imei: string | null; gps_sim: string | null; gps_operadora: string | null;
 }
 export interface Client {
   id: string; nombre: string; cedula: string; licencia: string | null; lic_vence: string | null; telefono: string | null; whatsapp: string | null;

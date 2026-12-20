@@ -15,7 +15,8 @@ const toForm = (v?: Vehicle): F => ({
   codigo: v?.codigo || '', matricula: v?.matricula || '', marca: v?.marca || '', modelo: v?.modelo || '', anio: String(v?.anio ?? ''), color: v?.color || '', chasis: v?.chasis || '', motor: v?.motor || '',
   combustible: v?.combustible || 'Nafta', transmision: v?.transmision || 'Manual', km: String(v?.km ?? ''), pasajeros: String(v?.pasajeros ?? ''), categoria: v?.categoria || 'Sedán', estado: v?.estado || 'Disponible',
   precio_dia: String(v?.precio_dia ?? ''), precio_semana: String(v?.precio_semana ?? ''), precio_mes: String(v?.precio_mes ?? ''), seguro_cia: v?.seguro_cia || '', seguro_vence: v?.seguro_vence || '', hab_vence: v?.hab_vence || '',
-  mant_cada_km: String(v?.mant_cada_km ?? ''), ult_mant_km: String(v?.ult_mant_km ?? ''), fotos: v?.fotos || []
+  mant_cada_km: String(v?.mant_cada_km ?? ''), ult_mant_km: String(v?.ult_mant_km ?? ''), fotos: v?.fotos || [],
+  gps_imei: v?.gps_imei || '', gps_sim: v?.gps_sim || '', gps_operadora: v?.gps_operadora || ''
 });
 
 function chips(v: Vehicle) {
@@ -42,7 +43,8 @@ export default function Fleet() {
     const row = {
       codigo: f.codigo.trim(), matricula: f.matricula.trim().toUpperCase(), marca: f.marca.trim(), modelo: f.modelo.trim(), anio: y, color: f.color || null, chasis: f.chasis.trim() || null, motor: f.motor || null,
       combustible: f.combustible, transmision: f.transmision, km: num(f.km) ?? 0, pasajeros: num(f.pasajeros), categoria: f.categoria, estado: f.estado, precio_dia: num(f.precio_dia) ?? 0, precio_semana: num(f.precio_semana), precio_mes: num(f.precio_mes),
-      seguro_cia: f.seguro_cia || null, seguro_vence: f.seguro_vence || null, hab_vence: f.hab_vence || null, mant_cada_km: num(f.mant_cada_km), ult_mant_km: num(f.ult_mant_km) ?? 0, fotos: f.fotos
+      seguro_cia: f.seguro_cia || null, seguro_vence: f.seguro_vence || null, hab_vence: f.hab_vence || null, mant_cada_km: num(f.mant_cada_km), ult_mant_km: num(f.ult_mant_km) ?? 0, fotos: f.fotos,
+      gps_imei: f.gps_imei.trim().replace(/\s/g, '') || null, gps_sim: f.gps_sim.trim() || null, gps_operadora: f.gps_operadora.trim() || null
     };
     setBusy(true);
     const { error } = form.id ? await supabase.from('vehicles').update(row).eq('id', form.id) : await supabase.from('vehicles').insert({ ...row, id: form.newId });
@@ -100,6 +102,9 @@ export default function Fleet() {
             <Field label="Compañía de seguro"><input className={inp} value={f.seguro_cia} onChange={set('seguro_cia')} /></Field><Field label="Vencimiento del seguro"><input className={inp} type="date" value={f.seguro_vence} onChange={set('seguro_vence')} /></Field>
             <Field label="Vencimiento de la habilitación"><input className={inp} type="date" value={f.hab_vence} onChange={set('hab_vence')} /></Field><span />
             <Field label="Mantenimiento cada (km)"><input className={inp} type="number" min={0} value={f.mant_cada_km} onChange={set('mant_cada_km')} /></Field><Field label="Km del último mantenimiento"><input className={inp} type="number" min={0} value={f.ult_mant_km} onChange={set('ult_mant_km')} /></Field>
+            <Section>Rastreo GPS (opcional)</Section>
+            <Field label="IMEI del GPS (15 dígitos, está impreso en el aparato)"><input className={inp} inputMode="numeric" value={f.gps_imei} onChange={set('gps_imei')} /></Field><Field label="Número del chip (SIM)"><input className={inp} value={f.gps_sim} onChange={set('gps_sim')} /></Field>
+            <Field label="Operadora del chip"><input className={inp} value={f.gps_operadora} onChange={set('gps_operadora')} /></Field><span />
             <Section>Fotografías (se muestran en la página pública de reservas)</Section>
             <div className="sm:col-span-2"><PhotoField bucket="vehiculos" folder={`${agencyId}/${form.id || form.newId}`} value={f.fotos} onChange={v => setForm({ ...form, f: { ...f, fotos: v } })} /></div>
           </div>
