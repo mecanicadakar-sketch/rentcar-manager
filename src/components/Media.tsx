@@ -3,11 +3,11 @@ import { publicUrl, signedUrl, uploadImage, type Bucket } from '../lib/storage';
 import { useUi } from './ui';
 import { errMsg } from '../lib/supabase';
 
-export function StorageImg({ bucket, path, className = '' }: { bucket: Bucket; path: string; className?: string }) {
+export function StorageImg({ bucket, path, className = '', contain = false }: { bucket: Bucket; path: string; className?: string; contain?: boolean }) {
   const [url, setUrl] = useState<string | null>(bucket === 'vehiculos' ? publicUrl(bucket, path) : null);
   useEffect(() => { if (bucket !== 'vehiculos') signedUrl(bucket, path).then(setUrl); }, [bucket, path]);
   if (!url) return <div className={`animate-pulse bg-slate-200 ${className}`} />;
-  return <img src={url} alt="" className={`object-cover ${className}`} loading="lazy" />;
+  return <img src={url} alt="" className={`${contain ? 'object-contain' : 'object-cover'} ${className}`} loading="lazy" />;
 }
 
 export function PhotoField({ bucket, folder, value, onChange, disabled }: { bucket: Bucket; folder: string; value: string[]; onChange: (v: string[]) => void; disabled?: boolean }) {
