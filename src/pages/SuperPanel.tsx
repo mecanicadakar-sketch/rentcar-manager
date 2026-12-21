@@ -53,7 +53,7 @@ export default function SuperPanel() {
   return (
     <div className="min-h-full bg-[#f3f5f9]">
       <header className="flex items-center gap-3 bg-navy px-5 py-4 text-white">
-        <img src="/logo-oscuro.png" alt="RentCar" className="h-12 w-auto" />
+        <img src="/logo-oscuro.png" alt="RentCar" className="h-20 w-auto" />
         <div className="flex-1 leading-tight"><b className="tracking-widest">RENTCAR MANAGER</b><small className="block text-xs text-slate-300">Administrador general · {session?.user.email}</small></div>
         <button onClick={signOut} className="rounded-lg border border-white/30 px-3 py-1.5 text-sm hover:bg-white/10">Cerrar sesión</button>
       </header>
