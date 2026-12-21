@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
+import { registerSW } from 'virtual:pwa-register';
 
 // Si el ingreso con Google falló, Supabase vuelve con ?error=... en la dirección: guardamos el aviso y limpiamos la URL.
 try {
@@ -16,3 +17,6 @@ try {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>
 );
+
+// Versiones nuevas: se busca actualización al abrir y cada minuto, y la página se recarga sola cuando hay una.
+registerSW({ immediate: true, onRegisteredSW(_url, reg) { if (reg) setInterval(() => reg.update().catch(() => {}), 60_000); } });
