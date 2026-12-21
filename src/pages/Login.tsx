@@ -18,7 +18,7 @@ export default function Login() {
   return (
     <div className="grid min-h-full place-items-center bg-gradient-to-br from-navy to-navy-700 p-4">
       <div className="w-full max-w-sm rounded-2xl bg-white p-7 shadow-2xl">
-        <div className="mb-6 text-center"><div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-navy text-3xl">🚘</div><h1 className="text-xl font-extrabold tracking-widest text-navy">RENTCAR</h1><p className="text-[11px] font-bold tracking-[.3em] text-brand">MANAGER</p></div>
+        <div className="mb-5 text-center"><img src="/logo.png" alt="RentCar" className="mx-auto h-auto w-full max-w-[260px]" /><p className="mt-1 text-[11px] font-bold tracking-[.3em] text-brand">MANAGER</p></div>
         {olvido ? (
           <form onSubmit={pedir} className="space-y-3">
             {enviado ? <div className="rounded-lg bg-green-50 px-3 py-3 text-sm text-green-800">Listo. Si el usuario existe, el administrador recibió tu pedido. Comunicate con él: te va a dar una clave nueva.</div> : <>

@@ -17,7 +17,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-full">
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col bg-navy text-slate-300 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="flex items-center gap-3 px-5 py-5 text-white"><span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-lg">🚘</span><div className="leading-tight"><b className="tracking-widest">RENTCAR</b><small className="block text-[10px] font-bold tracking-[.25em] text-brand">MANAGER</small></div></div>
+        <div className="px-4 py-4"><div className="rounded-xl bg-white p-1.5"><img src="/logo.png" alt="RentCar Manager" className="mx-auto h-auto w-full max-w-[190px]" /></div></div>
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
           {NAV.filter(x => !x.m || can(x.m)).map(x => (
             <NavLink key={x.to} to={x.to} end={x.to === '/'} onClick={() => setOpen(false)} className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${isActive ? 'bg-brand font-semibold text-white' : 'hover:bg-navy-700'}`}>
