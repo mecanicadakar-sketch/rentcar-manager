@@ -4,6 +4,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../context/Auth';
 import type { Agency, AgencyResumen } from '../lib/types';
 import { Badge, Btn, Card, Empty, Field, Kpi, Modal, Table, inp, useUi } from '../components/ui';
+import SolicitudesClave from '../components/SolicitudesClave';
 import UserManager, { genPassword } from '../components/UserManager';
 import { fmtDT, fmtDate, todayStr } from '../lib/format';
 
@@ -55,6 +56,7 @@ export default function SuperPanel() {
         <button onClick={signOut} className="rounded-lg border border-white/30 px-3 py-1.5 text-sm hover:bg-white/10">Cerrar sesión</button>
       </header>
       <main className="mx-auto max-w-6xl p-4 lg:p-6">
+        <div className="mb-4"><SolicitudesClave nombres={Object.fromEntries(agencies.map(a => [a.id, a.nombre]))} /></div>
         <div className="mb-4 grid gap-3 sm:grid-cols-3"><Kpi label="Agencias" value={agencies.length} /><Kpi label="Habilitadas" value={hab} tone="green" /><Kpi label="Deshabilitadas o vencidas" value={agencies.length - hab} tone="red" /></div>
         <div className="mb-3 flex flex-wrap items-center gap-2"><input className={inp + ' !w-64'} placeholder="Buscar agencia…" value={q} onChange={e => setQ(e.target.value)} /><div className="flex-1" /><Btn onClick={() => setNueva({ nombre: '', slug: '', contacto: '', vence: '', usuario: '', nombre_admin: '', password: genPassword() })}>+ Nueva agencia</Btn></div>
         {loading ? <div className="p-8 text-center text-slate-500">Cargando…</div> : list.length ? (

@@ -7,7 +7,7 @@ import { computeAlerts } from '../lib/logic';
 const NAV: { to: string; l: string; m: string; i: string }[] = [
   { to: '/', l: 'Panel', m: 'dashboard', i: '🏠' }, { to: '/flota', l: 'Flota', m: 'flota', i: '🚗' }, { to: '/mapa', l: 'Mapa GPS', m: 'flota', i: '📍' }, { to: '/reservas', l: 'Reservas', m: 'reservas', i: '📅' },
   { to: '/avisos', l: 'Avisos WhatsApp', m: 'reservas', i: '💬' }, { to: '/clientes', l: 'Clientes', m: 'clientes', i: '👥' }, { to: '/incidentes', l: 'Multas y siniestros', m: 'reservas', i: '🚨' }, { to: '/caja', l: 'Caja y pagos', m: 'caja', i: '💰' }, { to: '/mantenimiento', l: 'Mantenimiento', m: 'mantenimiento', i: '🔧' },
-  { to: '/reportes', l: 'Reportes', m: 'reportes', i: '📊' }, { to: '/alertas', l: 'Alertas', m: '', i: '🔔' }, { to: '/usuarios', l: 'Usuarios', m: 'usuarios', i: '🔐' }, { to: '/configuracion', l: 'Configuración', m: 'configuracion', i: '⚙️' }
+  { to: '/reportes', l: 'Reportes', m: 'reportes', i: '📊' }, { to: '/alertas', l: 'Alertas', m: '', i: '🔔' }, { to: '/usuarios', l: 'Usuarios', m: 'usuarios', i: '🔐' }, { to: '/configuracion', l: 'Configuración', m: 'configuracion', i: '⚙️' }, { to: '/cuenta', l: 'Mi cuenta', m: '', i: '👤' }
 ];
 
 export default function Layout({ children }: { children: ReactNode }) {

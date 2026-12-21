@@ -17,6 +17,7 @@ import Maintenance from './pages/Maintenance';
 import Reports from './pages/Reports';
 import Alerts from './pages/Alerts';
 import Users from './pages/Users';
+import Cuenta from './pages/Cuenta';
 import Settings from './pages/Settings';
 import PublicBooking from './pages/PublicBooking';
 import { configured } from './lib/supabase';
@@ -62,6 +63,7 @@ function Gate() {
           <Route path="/reportes" element={guard('reportes', <Reports />)} />
           <Route path="/alertas" element={<Alerts />} />
           <Route path="/usuarios" element={guard('usuarios', <Users />)} />
+          <Route path="/cuenta" element={<Cuenta />} />
           <Route path="/configuracion" element={guard('configuracion', <Settings />)} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

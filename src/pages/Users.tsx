@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../context/Auth';
 import { supabase, errMsg } from '../lib/supabase';
 import { MODULOS, type AuditRow, type Permission, type Rol } from '../lib/types';
+import SolicitudesClave from '../components/SolicitudesClave';
 import UserManager from '../components/UserManager';
 import { Btn, Card, Table, useUi } from '../components/ui';
 import { fmtDT } from '../lib/format';
@@ -25,6 +26,7 @@ export default function Users() {
   };
   return (
     <div className="space-y-5">
+      <SolicitudesClave />
       <Card title="Usuarios de la agencia"><UserManager agencyId={agencyId} selfId={profile?.id} /></Card>
       <Card title="Permisos por rol"><p className="mb-2 text-xs text-slate-500">El administrador siempre tiene acceso total. Marcá qué puede ver y editar cada rol.</p>
         <Table head={['Módulo', ...ROLES.map(r => r[0].toUpperCase() + r.slice(1))]}>{MODULOS.map(m => <tr key={m.k}><td>{m.l}</td>{ROLES.map(r => { const p = get(r, m.k); return <td key={r}><label className="mr-3 text-xs"><input type="checkbox" checked={p.ver} onChange={e => change(r, m.k, 'ver', e.target.checked)} /> ver</label><label className="text-xs"><input type="checkbox" checked={p.editar} onChange={e => change(r, m.k, 'editar', e.target.checked)} /> editar</label></td>; })}</tr>)}</Table></Card>

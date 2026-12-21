@@ -3,6 +3,7 @@ import { useData } from '../context/Data';
 import { useAuth } from '../context/Auth';
 import { supabase, errMsg } from '../lib/supabase';
 import { DEFAULT_CONTRATO, PLACEHOLDERS } from '../lib/contrato';
+import CambiarClave from '../components/CambiarClave';
 import { Btn, Card, Field, inp, useUi } from '../components/ui';
 import type { Agencia } from '../lib/types';
 import { MoneyInput, NumInput } from '../components/NumInput';
@@ -25,6 +26,7 @@ export default function Settings() {
   const link = agency ? `${location.origin}/reservar/${agency.slug}` : '';
   return (
     <div className="space-y-5">
+      <CambiarClave />
       <Card title="Datos de la agencia"><div className="grid gap-3 sm:grid-cols-2">{f('nombre', 'Nombre')}{f('ruc', 'RUC')}{f('telefono', 'Teléfono')}{f('whatsapp', 'WhatsApp (con código de país, ej. 595981123456)')}{f('email', 'Correo')}{f('ciudad', 'Ciudad')}{f('direccion', 'Dirección', true)}{f('representante', 'Representante legal', true)}</div></Card>
       <Card title="Moneda"><Field label="Tipo de cambio (1 USD = ? Gs.)"><MoneyInput className="w-48" disabled={!edit} value={tc} onChange={setTc} /></Field></Card>
       <Card title="Políticas de recargos"><p className="mb-3 text-xs text-slate-500">Con estos valores el sistema sugiere los recargos al recibir el vehículo. Siempre los revisás antes de cobrarlos. Dejá en blanco lo que tu agencia no cobre. Los montos van en guaraníes.</p>

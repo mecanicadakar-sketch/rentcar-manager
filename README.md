@@ -47,3 +47,8 @@ Ejecutar **una vez** en Supabase → SQL Editor el archivo `supabase/mejoras.sql
 
 ## Compartir la flota disponible con un cliente
 En **Flota** → botón **🔗 Compartir flota disponible**: copiás el enlace (`/reservar/<agencia>`) o lo enviás por WhatsApp. Si cargás fechas, el cliente ve solo los autos libres y el total estimado. El cliente envía una solicitud que queda **Pendiente**; la agencia la confirma.
+
+## Cambiar la clave y "olvidé mi clave"
+- **Mi cuenta** (menú, para todos) y **Configuración**: el usuario cambia su propia clave (pide la actual y la nueva dos veces).
+- En la pantalla de ingreso: **¿Olvidaste tu clave?** → escribe su usuario y se genera un pedido. El administrador de la agencia lo ve en **Usuarios** (el administrador general, en su panel), elige una clave nueva y se la pasa a la persona.
+- Requiere ejecutar `supabase/claves.sql` una vez en el SQL Editor de Supabase.
