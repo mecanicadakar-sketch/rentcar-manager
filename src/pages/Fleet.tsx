@@ -73,7 +73,7 @@ export default function Fleet() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {list.map(v => (
             <div key={v.id} className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-              <div className="grid h-40 place-items-center bg-slate-100 text-5xl text-slate-300">{v.fotos[0] ? <StorageImg bucket="vehiculos" path={v.fotos[0]} className="h-full w-full" /> : '🚗'}</div>
+              <div className="relative flex h-40 shrink-0 items-center justify-center overflow-hidden bg-slate-100 text-5xl text-slate-300">{v.fotos[0] ? <StorageImg bucket="vehiculos" path={v.fotos[0]} className="absolute inset-0 h-full w-full" /> : '🚗'}</div>
               <div className="flex-1 p-3"><div className="flex items-start justify-between gap-2"><h4 className="font-bold text-navy">{vName(v)}</h4><Badge text={vStatus(v, reservations)} /></div>
                 <p className="text-xs text-slate-500">{v.codigo} · {v.matricula} · {v.categoria}</p><p className="text-xs text-slate-500">{v.transmision} · {v.combustible} · {v.pasajeros || '-'} pasajeros · {fmtN(v.km)} km</p>
                 <p className="my-2 font-semibold text-navy">{money(v.precio_dia)} / día</p>
