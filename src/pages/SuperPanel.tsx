@@ -4,6 +4,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../context/Auth';
 import type { Agency, AgencyResumen } from '../lib/types';
 import { Badge, Btn, Card, Empty, Field, Kpi, Modal, Table, inp, useUi } from '../components/ui';
+import EnviarDatos, { type DatosAcceso } from '../components/EnviarDatos';
 import SolicitudesClave from '../components/SolicitudesClave';
 import UserManager, { genPassword } from '../components/UserManager';
 import { fmtDT, fmtDate, todayStr } from '../lib/format';
@@ -17,6 +18,7 @@ export default function SuperPanel() {
   const [loading, setLoading] = useState(true);
   const [nueva, setNueva] = useState<null | Record<string, string>>(null);
   const [edit, setEdit] = useState<Agency | null>(null);
+  const [datos, setDatos] = useState<DatosAcceso | null>(null);
   const [usersOf, setUsersOf] = useState<Agency | null>(null);
   const [gps, setGps] = useState<null | { a: Agency; url: string; token: string; activo: boolean; ya: boolean }>(null);
   const [busy, setBusy] = useState(false); const [q, setQ] = useState('');
@@ -38,7 +40,7 @@ export default function SuperPanel() {
   };
   const crear = async () => {
     if (!nueva) return; setBusy(true);
-    try { await api('crear_agencia', nueva); toast('Agencia creada'); setNueva(null); load(); } catch (e) { toast((e as Error).message, true); }
+    try { await api('crear_agencia', nueva); toast('Agencia creada'); setDatos({ empresa: nueva.nombre, usuario: nueva.usuario, password: nueva.password, nombre: nueva.nombre_admin, telefono: nueva.contacto }); setNueva(null); load(); } catch (e) { toast((e as Error).message, true); }
     setBusy(false);
   };
   const guardar = async () => {
@@ -119,6 +121,7 @@ export default function SuperPanel() {
           </div>
         </Modal>
       )}
+      {datos && <EnviarDatos d={datos} onClose={() => setDatos(null)} />}
       {usersOf && <Modal title={`Usuarios · ${usersOf.nombre}`} wide onClose={() => setUsersOf(null)}><UserManager agencyId={usersOf.id} /></Modal>}
     </div>
   );
