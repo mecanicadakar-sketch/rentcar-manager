@@ -70,10 +70,10 @@ export default function Fleet() {
       </div>
       {share && <CompartirFlota onClose={() => setShare(false)} />}
       {list.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(15rem,19rem))]">
           {list.map(v => (
             <div key={v.id} className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-              <div className="relative flex h-40 shrink-0 items-center justify-center overflow-hidden bg-slate-100 text-5xl text-slate-300">{v.fotos[0] ? <StorageImg bucket="vehiculos" path={v.fotos[0]} className="absolute inset-0 h-full w-full" contain /> : '🚗'}</div>
+              <div className="relative flex h-44 shrink-0 items-center justify-center overflow-hidden bg-white text-5xl text-slate-300">{v.fotos[0] ? <StorageImg bucket="vehiculos" path={v.fotos[0]} className="absolute inset-0 h-full w-full" contain /> : '🚗'}</div>
               <div className="flex-1 p-3"><div className="flex items-start justify-between gap-2"><h4 className="font-bold text-navy">{vName(v)}</h4><Badge text={vStatus(v, reservations)} /></div>
                 <p className="text-xs text-slate-500">{v.codigo} · {v.matricula} · {v.categoria}</p><p className="text-xs text-slate-500">{v.transmision} · {v.combustible} · {v.pasajeros || '-'} pasajeros · {fmtN(v.km)} km</p>
                 <p className="my-2 font-semibold text-navy">{money(v.precio_dia)} / día</p>
