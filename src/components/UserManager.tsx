@@ -6,7 +6,8 @@ import EnviarDatos, { type DatosAcceso } from './EnviarDatos';
 import { Badge, Btn, Empty, Field, inp, Modal, Table, useUi } from './ui';
 
 const ROLES: Rol[] = ['administrador', 'gerente', 'empleado', 'operador'];
-export const genPassword = () => { const c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const a = new Uint32Array(10); crypto.getRandomValues(a); return Array.from(a, x => c[x % c.length]).join(''); };
+/** Código fácil de dictar: 3 letras mayúsculas + 5 números (ej. KPT48273). Sin letras/números que se confunden (I, O, 0, 1). */
+export const genPassword = () => { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ', N = '23456789'; const a = new Uint32Array(8); crypto.getRandomValues(a); return Array.from(a, (x, i) => (i < 3 ? L[x % L.length] : N[x % N.length])).join(''); };
 
 /** Lista y administra los usuarios de UNA agencia (usuario + contraseña). */
 export default function UserManager({ agencyId, selfId }: { agencyId: string; selfId?: string }) {
