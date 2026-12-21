@@ -5,7 +5,7 @@ import { inp } from '../components/ui';
 
 export default function Login() {
   const [usuario, setUsuario] = useState(''); const [password, setPassword] = useState('');
-  const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(() => { try { const m = sessionStorage.getItem('login_error') || ''; sessionStorage.removeItem('login_error'); return m; } catch { return ''; } }); const [busy, setBusy] = useState(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(''); setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email: toEmail(usuario), password });
