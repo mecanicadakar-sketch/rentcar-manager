@@ -11,7 +11,7 @@ async function get<T>(base: string, path: string, token: string): Promise<T> {
   try {
     const r = await fetch(base + path, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, signal: ctl.signal });
     if (r.status === 401 || r.status === 403) throw new Error('Traccar rechazó el token. Generá uno nuevo en Traccar (Cuenta → Token).');
-    if (!r.ok) throw new Error(`Traccar respondió con error ${r.status}.`);
+    if (!r.ok) { const det = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160); throw new Error(`Traccar respondió con error ${r.status}${det ? ': ' + det : ''}.`); }
     return (await r.json()) as T;
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw new Error('Traccar no respondió a tiempo.');
@@ -20,13 +20,16 @@ async function get<T>(base: string, path: string, token: string): Promise<T> {
   } finally { clearTimeout(t); }
 }
 
-interface TDevice { id: number; uniqueId: string; name?: string; status?: string; lastUpdate?: string | null }
+interface TDevice { id: number; positionId?: number | null; uniqueId: string; name?: string; status?: string; lastUpdate?: string | null }
 interface TPosition { deviceId: number; latitude: number; longitude: number; speed?: number; course?: number; fixTime?: string; deviceTime?: string; attributes?: Record<string, unknown> }
 
 /** Última posición de cada dispositivo. Si se pasa `imeis`, devuelve solo esos. */
 export async function leerTraccar(url: string, token: string, imeis?: Set<string>): Promise<{ dispositivos: number; posiciones: Pos[] }> {
   const base = limpiarUrl(url);
-  const [devs, poss] = await Promise.all([get<TDevice[]>(base, '/api/devices', token), get<TPosition[]>(base, '/api/positions', token)]);
+  const devs = await get<TDevice[]>(base, '/api/devices', token);
+  // Se piden solo las últimas posiciones por su identificador (la consulta sin filtros no la aceptan todas las versiones de Traccar).
+  const ids = devs.filter(d => (!imeis || imeis.has(d.uniqueId)) && d.positionId).map(d => d.positionId as number);
+  const poss = ids.length ? await get<TPosition[]>(base, '/api/positions?' + ids.map(i => 'id=' + i).join('&'), token) : [];
   const porDev = new Map<number, TPosition>(); for (const p of poss) { const a = porDev.get(p.deviceId); if (!a || (p.fixTime || '') >= (a.fixTime || '')) porDev.set(p.deviceId, p); }
   const out: Pos[] = [];
   for (const d of devs) {
