@@ -52,3 +52,6 @@ En **Flota** → botón **🔗 Compartir flota disponible**: copiás el enlace (
 - **Mi cuenta** (menú): cambiar la propia clave, datos de la agencia, moneda y políticas de recargos. **Configuración** queda con mensajes de WhatsApp, página pública y contrato.
 - En la pantalla de ingreso: **¿Olvidaste tu clave?** → escribe su usuario y se genera un pedido. El administrador de la agencia lo ve en **Usuarios** (el administrador general, en su panel), elige una clave nueva y se la pasa a la persona.
 - Requiere ejecutar `supabase/claves.sql` una vez en el SQL Editor de Supabase.
+
+## Límite de vehículos por agencia (según el plan pagado)
+El administrador general fija, en **Editar** (o al crear la agencia), el **límite de vehículos habilitados**; vacío = sin límite. Cuentan los vehículos que no están en estado *Inactivo*. Al llegar al límite la agencia no puede agregar ni reactivar vehículos hasta que se amplíe. Requiere ejecutar `supabase/limites.sql` una vez en el SQL Editor de Supabase.

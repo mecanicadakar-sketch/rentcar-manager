@@ -97,7 +97,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!/^[a-z0-9][a-z0-9-]{1,38}$/.test(slug)) return bad(res, 400, 'El identificador (slug) solo admite letras minúsculas, números y guiones.');
       if (!okUser(usuario)) return bad(res, 400, 'El usuario debe tener 3 a 40 caracteres: letras minúsculas, números, punto, guion.');
       if (!b.password || b.password.length < 8) return bad(res, 400, 'La contraseña debe tener al menos 8 caracteres.');
-      const { data: ag, error: e1 } = await admin.from('agencies').insert({ nombre: b.nombre.trim(), slug, contacto: b.contacto || null, vence: b.vence || null, activa: true }).select().single();
+      const { data: ag, error: e1 } = await admin.from('agencies').insert({ nombre: b.nombre.trim(), slug, contacto: b.contacto || null, vence: b.vence || null, activa: true, max_vehiculos: b.max_vehiculos !== undefined && b.max_vehiculos !== '' && Number(b.max_vehiculos) >= 0 ? Math.floor(Number(b.max_vehiculos)) : null }).select().single();
       if (e1) return bad(res, 400, e1.code === '23505' ? 'Ya existe una agencia con ese identificador.' : e1.message);
       const { data: nu, error: e2 } = await admin.auth.admin.createUser({ email: `${usuario}@${DOMAIN}`, password: b.password, email_confirm: true, user_metadata: { nombre: b.nombre_admin || usuario } });
       if (e2 || !nu.user) { await admin.from('agencies').delete().eq('id', ag.id); return bad(res, 400, /already|registered/i.test(e2?.message || '') ? 'Ese usuario ya existe. Elegí otro.' : e2?.message || 'No se pudo crear el usuario.'); }

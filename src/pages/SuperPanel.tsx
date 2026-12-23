@@ -45,7 +45,7 @@ export default function SuperPanel() {
   };
   const guardar = async () => {
     if (!edit) return; setBusy(true);
-    const { error } = await supabase.from('agencies').update({ nombre: edit.nombre, vence: edit.vence || null, contacto: edit.contacto, nota: edit.nota }).eq('id', edit.id);
+    const { error } = await supabase.from('agencies').update({ nombre: edit.nombre, vence: edit.vence || null, contacto: edit.contacto, nota: edit.nota, max_vehiculos: edit.max_vehiculos ?? null }).eq('id', edit.id);
     setBusy(false); if (error) return toast(errMsg(error), true); toast('Agencia actualizada'); setEdit(null); load();
   };
   const link = (a: Agency) => `${window.location.origin}/reservar/${a.slug}`;
@@ -62,13 +62,13 @@ export default function SuperPanel() {
         <div className="mb-4 grid gap-3 sm:grid-cols-3"><Kpi label="Agencias" value={agencies.length} /><Kpi label="Habilitadas" value={hab} tone="green" /><Kpi label="Deshabilitadas o vencidas" value={agencies.length - hab} tone="red" /></div>
         <div className="mb-3 flex flex-wrap items-center gap-2"><input className={inp + ' !w-64'} placeholder="Buscar agencia…" value={q} onChange={e => setQ(e.target.value)} /><div className="flex-1" /><Btn onClick={() => setNueva({ nombre: '', slug: '', contacto: '', vence: '', usuario: '', nombre_admin: '', password: genPassword() })}>+ Nueva agencia</Btn></div>
         {loading ? <div className="p-8 text-center text-slate-500">Cargando…</div> : list.length ? (
-          <Table head={['Agencia', 'Estado', 'Paga hasta', 'Usuarios', 'Vehículos', 'Reservas', 'Última actividad', '']}>
+          <Table head={['Agencia', 'Estado', 'Paga hasta', 'Usuarios', 'Vehículos habilitados', 'Reservas', 'Última actividad', '']}>
             {list.map(a => { const r = res[a.id]; const e = estadoDe(a); return (
               <tr key={a.id}>
                 <td><b>{a.nombre}</b><br /><span className="font-mono text-xs text-slate-500">{a.slug}</span>{a.contacto && <div className="text-xs text-slate-500">{a.contacto}</div>}</td>
                 <td><Badge text={e === 'Habilitada' ? 'Disponible' : e === 'Vencida' ? 'Pendiente' : 'En taller'} /> <span className="text-xs">{e}</span></td>
                 <td>{a.vence ? fmtDate(a.vence) : <span className="text-slate-400">sin límite</span>}</td>
-                <td>{r?.usuarios ?? 0}</td><td>{r?.vehiculos ?? 0}</td><td>{r?.reservas ?? 0}</td><td className="text-xs text-slate-500">{r?.ultima_actividad ? fmtDT(r.ultima_actividad) : '-'}</td>
+                <td>{r?.usuarios ?? 0}</td><td className={a.max_vehiculos != null && (r?.vehiculos_habilitados ?? 0) >= a.max_vehiculos ? 'font-bold text-red-600' : ''}>{r?.vehiculos_habilitados ?? 0}{a.max_vehiculos != null ? ` / ${a.max_vehiculos}` : <span className="text-xs text-slate-400"> (sin límite)</span>}</td><td>{r?.reservas ?? 0}</td><td className="text-xs text-slate-500">{r?.ultima_actividad ? fmtDT(r.ultima_actividad) : '-'}</td>
                 <td className="whitespace-nowrap text-right">
                   <Btn size="sm" variant={a.activa ? 'danger' : 'primary'} onClick={() => toggle(a)}>{a.activa ? 'Deshabilitar' : 'Habilitar'}</Btn>{' '}
                   <Btn size="sm" variant="sec" onClick={() => setUsersOf(a)}>Usuarios</Btn>{' '}
@@ -93,6 +93,7 @@ export default function SuperPanel() {
             <Field label="Identificador del link (sin espacios)" req><input className={inp} value={nueva.slug} onChange={e => setNueva({ ...nueva, slug: slugify(e.target.value) })} /></Field>
             <Field label="Contacto (teléfono / correo)"><input className={inp} value={nueva.contacto} onChange={e => setNueva({ ...nueva, contacto: e.target.value })} /></Field>
             <Field label="Paga hasta (opcional)"><input className={inp} type="date" value={nueva.vence} onChange={e => setNueva({ ...nueva, vence: e.target.value })} /></Field>
+            <Field label="Límite de vehículos (vacío = sin límite)"><input className={inp} type="number" min={0} inputMode="numeric" value={nueva.max_vehiculos || ''} onChange={e => setNueva({ ...nueva, max_vehiculos: e.target.value })} /></Field>
             <h5 className="mt-2 text-xs font-bold uppercase tracking-widest text-brand-dark sm:col-span-2">Usuario administrador de la agencia</h5>
             <Field label="Usuario" req><input className={inp} value={nueva.usuario} autoCapitalize="none" onChange={e => setNueva({ ...nueva, usuario: e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, '') })} placeholder="ej: agencia.centro" /></Field>
             <Field label="Nombre del responsable"><input className={inp} value={nueva.nombre_admin} onChange={e => setNueva({ ...nueva, nombre_admin: e.target.value })} /></Field>
@@ -106,6 +107,7 @@ export default function SuperPanel() {
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Nombre" full><input className={inp} value={edit.nombre} onChange={e => setEdit({ ...edit, nombre: e.target.value })} /></Field>
             <Field label="Paga hasta"><input className={inp} type="date" value={edit.vence || ''} onChange={e => setEdit({ ...edit, vence: e.target.value || null })} /></Field>
+            <Field label="Límite de vehículos habilitados (vacío = sin límite)"><input className={inp} type="number" min={0} inputMode="numeric" value={edit.max_vehiculos ?? ''} onChange={e => setEdit({ ...edit, max_vehiculos: e.target.value === '' ? null : Math.max(0, Math.floor(Number(e.target.value))) })} /></Field>
             <Field label="Contacto"><input className={inp} value={edit.contacto || ''} onChange={e => setEdit({ ...edit, contacto: e.target.value })} /></Field>
             <Field label="Notas internas (pagos, acuerdos)" full><textarea className={inp} rows={3} value={edit.nota || ''} onChange={e => setEdit({ ...edit, nota: e.target.value })} /></Field>
           </div>

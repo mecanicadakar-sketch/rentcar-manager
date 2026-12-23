@@ -3,8 +3,8 @@ export type Moneda = 'PYG' | 'USD';
 export type EstadoReserva = 'Pendiente' | 'Confirmada' | 'Activa' | 'Finalizada' | 'Cancelada';
 export type TipoReserva = 'alquiler' | 'bloqueo' | 'mantenimiento';
 
-export interface Agency { id: string; nombre: string; slug: string; activa: boolean; vence: string | null; contacto: string | null; nota: string | null; created_at: string }
-export interface AgencyResumen { agency_id: string; vehiculos: number; clientes: number; reservas: number; usuarios: number; ultima_actividad: string | null }
+export interface Agency { id: string; nombre: string; slug: string; activa: boolean; vence: string | null; contacto: string | null; nota: string | null; max_vehiculos: number | null; created_at: string }
+export interface AgencyResumen { agency_id: string; vehiculos: number; clientes: number; reservas: number; usuarios: number; ultima_actividad: string | null; vehiculos_habilitados: number }
 export interface Profile { id: string; agency_id: string; usuario: string; email: string | null; nombre: string | null; rol: Rol; activo: boolean; created_at: string }
 export interface Permission { agency_id?: string; rol: Rol; modulo: string; ver: boolean; editar: boolean }
 export interface Agencia { nombre?: string; ruc?: string; telefono?: string; whatsapp?: string; email?: string; direccion?: string; ciudad?: string; representante?: string }

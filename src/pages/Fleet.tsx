@@ -29,7 +29,7 @@ function chips(v: Vehicle) {
 }
 
 export default function Fleet() {
-  const { vehicles, reservations, expenses, clients, reload } = useData(); const { can, agencyId } = useAuth(); const { toast, confirm } = useUi(); const [share, setShare] = useState(false);
+  const { vehicles, reservations, expenses, clients, reload } = useData(); const { can, agencyId } = useAuth(); const { toast, confirm } = useUi(); const [share, setShare] = useState(false); const { agency } = useAuth(); const lim = agency?.max_vehiculos ?? null; const hab = vehicles.filter(v => v.estado !== 'Inactivo').length; const lleno = lim !== null && hab >= lim;
   const edit = can('flota', true);
   const [q, setQ] = useState(''); const [fe, setFe] = useState('');
   const [form, setForm] = useState<{ id: string | null; newId: string; f: F } | null>(null);
@@ -66,8 +66,9 @@ export default function Fleet() {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <input className={inp + ' !w-64'} placeholder="Buscar marca, modelo, matrícula…" value={q} onChange={e => setQ(e.target.value)} />
         <select className={inp + ' !w-auto'} value={fe} onChange={e => setFe(e.target.value)}><option value="">Todos los estados</option>{['Disponible', 'Reservado', 'Alquilado', 'En taller', 'Inactivo'].map(s => <option key={s}>{s}</option>)}</select>
-        <div className="flex-1" /><Btn variant="sec" onClick={() => setShare(true)}>🔗 Compartir flota disponible</Btn>{edit && <Btn onClick={() => open()}>+ Nuevo vehículo</Btn>}
+        <div className="flex-1" /><Btn variant="sec" onClick={() => setShare(true)}>🔗 Compartir flota disponible</Btn>{lim !== null && <span className={`rounded-full px-3 py-1 text-xs font-semibold ${lleno ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-600'}`}>Habilitados: {hab} de {lim}</span>}{edit && <Btn disabled={lleno} onClick={() => open()}>+ Nuevo vehículo</Btn>}
       </div>
+      {lleno && <div className="mb-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">Llegaste al límite de vehículos de tu plan ({lim}). Para habilitar más, pedile al administrador que amplíe el plan, o pasá a "Inactivo" algún vehículo que no uses.</div>}
       {share && <CompartirFlota onClose={() => setShare(false)} />}
       {list.length ? (
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(15rem,19rem))]">
