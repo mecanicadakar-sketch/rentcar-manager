@@ -11,7 +11,7 @@ async function get<T>(base: string, path: string, token: string): Promise<T> {
   try {
     const r = await fetch(base + path, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, signal: ctl.signal });
     if (r.status === 401 || r.status === 403) throw new Error('Traccar rechazó el token. Generá uno nuevo en Traccar (Cuenta → Token).');
-    if (!r.ok) { const det = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160); throw new Error(`Traccar respondió con error ${r.status}${det ? ': ' + det : ''}.`); }
+    if (!r.ok) { const raw = await r.clone().text().catch(() => ''); if (/CryptoManager|signature|IndexOutOfBounds/i.test(raw)) throw new Error('El token guardado no es válido (no tiene el formato de Traccar). Generá uno nuevo en Traccar → Cuenta → Token, copialo completo y pegalo de nuevo.'); const det = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160); throw new Error(`Traccar respondió con error ${r.status}${det ? ': ' + det : ''}.`); }
     return (await r.json()) as T;
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw new Error('Traccar no respondió a tiempo.');
