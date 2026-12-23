@@ -80,14 +80,15 @@ export interface Alert { nivel: 'crit' | 'warn' | 'info'; tipo: string; texto: s
 export function computeAlerts(d: Data): Alert[] {
   const A: Alert[] = []; const today = todayStr(); const now = Date.now(); const tc = d.settings.tipo_cambio;
   const add = (nivel: Alert['nivel'], tipo: string, texto: string, sub: string, to: string, id: string) => A.push({ nivel, tipo, texto, sub, to, id });
-  const venc = (f: string | null | undefined, label: string, who: string, to: string, id: string) => {
+  const diasSeguro = d.settings.politicas?.dias_aviso_seguro ?? 5;
+  const venc = (f: string | null | undefined, label: string, who: string, to: string, id: string, dias = 30) => {
     if (!f) return; const k = diffDaysStr(today, f);
     if (k < 0) add('crit', label, `${label} vencido`, `${who} · venció el ${fmtDate(f)}`, to, id);
-    else if (k <= 30) add('warn', label, `${label} vence en ${k} día${k === 1 ? '' : 's'}`, `${who} · ${fmtDate(f)}`, to, id);
+    else if (k <= dias) add('warn', label, `${label} vence en ${k} día${k === 1 ? '' : 's'}`, `${who} · ${fmtDate(f)}`, to, id);
   };
   d.vehicles.filter(v => v.estado !== 'Inactivo').forEach(v => {
     const who = `${vName(v)} · ${v.matricula}`;
-    venc(v.seguro_vence, 'Seguro', who, '/flota', v.id); venc(v.hab_vence, 'Habilitación', who, '/flota', v.id);
+    venc(v.seguro_vence, 'Seguro', who, '/flota', v.id, diasSeguro); venc(v.hab_vence, 'Habilitación', who, '/flota', v.id);
     if (v.mant_cada_km) {
       const rest = (v.ult_mant_km || 0) + v.mant_cada_km - (v.km || 0);
       if (rest <= 0) add('crit', 'Mantenimiento', 'Mantenimiento por kilometraje atrasado', `${vName(v)} · pasado por ${fmtN(-rest)} km`, '/mantenimiento', v.id);

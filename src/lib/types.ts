@@ -8,7 +8,7 @@ export interface AgencyResumen { agency_id: string; vehiculos: number; clientes:
 export interface Profile { id: string; agency_id: string; usuario: string; email: string | null; nombre: string | null; rol: Rol; activo: boolean; created_at: string }
 export interface Permission { agency_id?: string; rol: Rol; modulo: string; ver: boolean; editar: boolean }
 export interface Agencia { nombre?: string; ruc?: string; telefono?: string; whatsapp?: string; email?: string; direccion?: string; ciudad?: string; representante?: string }
-export interface Politicas { km_incluidos_dia?: number; precio_km_extra?: number; tolerancia_min?: number; atraso_modo?: 'hora' | 'dia'; limpieza_monto?: number; combustible_cuarto?: number }
+export interface Politicas { km_incluidos_dia?: number; precio_km_extra?: number; tolerancia_min?: number; atraso_modo?: 'hora' | 'dia'; limpieza_monto?: number; combustible_cuarto?: number; dias_aviso_seguro?: number }
 export interface Settings { id: number; agencia: Agencia; tipo_cambio: number; contrato_plantilla: string | null; politicas: Politicas; mensajes: Record<string, string> }
 export type TipoRecargo = 'Atraso' | 'Kilometraje' | 'Combustible' | 'Limpieza' | 'Multa' | 'Siniestro' | 'Otro';
 export const TIPOS_RECARGO: TipoRecargo[] = ['Atraso', 'Kilometraje', 'Combustible', 'Limpieza', 'Multa', 'Siniestro', 'Otro'];

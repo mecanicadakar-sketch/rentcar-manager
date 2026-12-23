@@ -11,11 +11,11 @@ export default function Cuenta() {
   const { settings, reload } = useData(); const { agencyId, can, profile } = useAuth(); const { toast } = useUi(); const edit = can('configuracion', true);
   const [a, setA] = useState<Agencia>(settings.agencia || {}); const [tc, setTc] = useState(String(settings.tipo_cambio));
   const pol0 = settings.politicas || {}; const sv = (n?: number) => (n ? String(n) : '');
-  const [pol, setPol] = useState({ km: sv(pol0.km_incluidos_dia), kmx: sv(pol0.precio_km_extra), tol: String(pol0.tolerancia_min ?? 60), modo: pol0.atraso_modo || 'hora', limp: sv(pol0.limpieza_monto), comb: sv(pol0.combustible_cuarto) });
+  const [pol, setPol] = useState({ km: sv(pol0.km_incluidos_dia), kmx: sv(pol0.precio_km_extra), tol: String(pol0.tolerancia_min ?? 60), modo: pol0.atraso_modo || 'hora', limp: sv(pol0.limpieza_monto), comb: sv(pol0.combustible_cuarto), seg: String(pol0.dias_aviso_seguro ?? 5) });
   const save = async () => {
     const t = Number(tc); if (!(t > 0)) return toast('El tipo de cambio debe ser mayor que cero.', true);
     const { error } = await supabase.from('settings').update({ agencia: a, tipo_cambio: t,
-      politicas: { km_incluidos_dia: Number(pol.km) || 0, precio_km_extra: Number(pol.kmx) || 0, tolerancia_min: Number(pol.tol) || 0, atraso_modo: pol.modo, limpieza_monto: Number(pol.limp) || 0, combustible_cuarto: Number(pol.comb) || 0 } }).eq('agency_id', agencyId);
+      politicas: { km_incluidos_dia: Number(pol.km) || 0, precio_km_extra: Number(pol.kmx) || 0, tolerancia_min: Number(pol.tol) || 0, atraso_modo: pol.modo, limpieza_monto: Number(pol.limp) || 0, combustible_cuarto: Number(pol.comb) || 0, dias_aviso_seguro: Math.max(0, Math.floor(Number(pol.seg))) || 0 } }).eq('agency_id', agencyId);
     if (error) return toast(errMsg(error), true); toast('Datos guardados'); reload();
   };
   const f = (k: keyof Agencia, l: string, full?: boolean) => <Field label={l} full={full}><input className={inp} disabled={!edit} value={a[k] || ''} onChange={e => setA({ ...a, [k]: e.target.value })} /></Field>;
@@ -30,6 +30,7 @@ export default function Cuenta() {
           <Field label="Precio por km excedente"><MoneyInput disabled={!edit} value={pol.kmx} onChange={v => setPol({ ...pol, kmx: v })} /></Field>
           <Field label="Tolerancia de atraso (minutos)"><NumInput disabled={!edit} value={pol.tol} onChange={v => setPol({ ...pol, tol: v })} /></Field>
           <Field label="Cobro por atraso"><select className={inp} disabled={!edit} value={pol.modo} onChange={e => setPol({ ...pol, modo: e.target.value as 'hora' | 'dia' })}><option value="hora">Por hora (precio del día ÷ 24)</option><option value="dia">Día completo por cada día o fracción</option></select></Field>
+          <Field label="Avisar vencimiento del seguro con (días de anticipación)"><NumInput disabled={!edit} value={pol.seg} onChange={v => setPol({ ...pol, seg: v })} /></Field>
           <Field label="Combustible faltante (por cuarto de tanque)"><MoneyInput disabled={!edit} value={pol.comb} onChange={v => setPol({ ...pol, comb: v })} /></Field>
           <Field label="Limpieza (monto sugerido)"><MoneyInput disabled={!edit} value={pol.limp} onChange={v => setPol({ ...pol, limp: v })} /></Field>
         </div></Card>

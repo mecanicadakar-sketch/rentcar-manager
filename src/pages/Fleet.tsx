@@ -21,15 +21,15 @@ const toForm = (v?: Vehicle): F => ({
   gps_imei: v?.gps_imei || '', gps_sim: v?.gps_sim || '', gps_operadora: v?.gps_operadora || ''
 });
 
-function chips(v: Vehicle) {
+function chips(v: Vehicle, diasSeguro = 5) {
   const out: { t: string; crit: boolean }[] = []; const today = todayStr();
-  ([['Seguro', v.seguro_vence], ['Habilitación', v.hab_vence]] as const).forEach(([l, f]) => { if (!f) return; const k = diffDaysStr(today, f); if (k < 0) out.push({ t: `${l} vencido`, crit: true }); else if (k <= 30) out.push({ t: `${l}: ${k} d`, crit: false }); });
+  ([['Seguro', v.seguro_vence], ['Habilitación', v.hab_vence]] as const).forEach(([l, f]) => { if (!f) return; const k = diffDaysStr(today, f); if (k < 0) out.push({ t: `${l} vencido`, crit: true }); else if (k <= (l === 'Seguro' ? diasSeguro : 30)) out.push({ t: `${l}: ${k} d`, crit: false }); });
   if (v.mant_cada_km) { const rest = (v.ult_mant_km || 0) + v.mant_cada_km - v.km; if (rest <= 0) out.push({ t: 'Mantenimiento atrasado', crit: true }); else if (rest <= 500) out.push({ t: `Mant. en ${fmtN(rest)} km`, crit: false }); }
   return out;
 }
 
 export default function Fleet() {
-  const { vehicles, reservations, expenses, clients, reload } = useData(); const { can, agencyId } = useAuth(); const { toast, confirm } = useUi(); const [share, setShare] = useState(false); const { agency } = useAuth(); const lim = agency?.max_vehiculos ?? null; const hab = vehicles.filter(v => v.estado !== 'Inactivo').length; const lleno = lim !== null && hab >= lim;
+  const { vehicles, reservations, expenses, clients, settings, reload } = useData(); const { can, agencyId } = useAuth(); const { toast, confirm } = useUi(); const [share, setShare] = useState(false); const { agency } = useAuth(); const lim = agency?.max_vehiculos ?? null; const hab = vehicles.filter(v => v.estado !== 'Inactivo').length; const lleno = lim !== null && hab >= lim;
   const edit = can('flota', true);
   const [q, setQ] = useState(''); const [fe, setFe] = useState('');
   const [form, setForm] = useState<{ id: string | null; newId: string; f: F } | null>(null);
@@ -78,7 +78,7 @@ export default function Fleet() {
               <div className="flex-1 p-3"><div className="flex items-start justify-between gap-2"><h4 className="font-bold text-navy">{vName(v)}</h4><Badge text={vStatus(v, reservations)} /></div>
                 <p className="text-xs text-slate-500">{v.codigo} · {v.matricula} · {v.categoria}</p><p className="text-xs text-slate-500">{v.transmision} · {v.combustible} · {v.pasajeros || '-'} pasajeros · {fmtN(v.km)} km</p>
                 <p className="my-2 font-semibold text-navy">{money(v.precio_dia)} / día</p>
-                {chips(v).map((c, i) => <span key={i} className={`mr-1 inline-block rounded px-2 py-0.5 text-[11.5px] ${c.crit ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}`}>{c.t}</span>)}</div>
+                {chips(v, settings.politicas?.dias_aviso_seguro ?? 5).map((c, i) => <span key={i} className={`mr-1 inline-block rounded px-2 py-0.5 text-[11.5px] ${c.crit ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}`}>{c.t}</span>)}</div>
               <div className="flex flex-wrap gap-1.5 px-3 pb-3">{edit && <Btn size="sm" variant="sec" onClick={() => open(v)}>Editar</Btn>}<Btn size="sm" variant="sec" onClick={() => setHist(v)}>Historial</Btn>{edit && <Btn size="sm" variant="sec" onClick={() => del(v)}>Eliminar</Btn>}</div>
             </div>
           ))}
