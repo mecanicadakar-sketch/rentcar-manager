@@ -63,6 +63,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!/^https?:\/\/[^\s/]+/i.test(u)) return bad(res, 400, 'La dirección del servidor debe empezar con https:// (o http://).');
       const { data: prev } = await admin.from('gps_config').select('token').eq('agency_id', b.agency_id).maybeSingle();
       const nuevo = (b.token || '').replace(/^\s*bearer\s+/i, '').replace(/[\s"']+/g, '');
+      if (nuevo && nuevo.length < 40) return bad(res, 400, 'Eso no parece un token de Traccar: son textos largos (más de 100 caracteres). Revisá que no hayas pegado la clave de tu cuenta. Se genera en Traccar → Ajustes → Preferencias → Token.');
       const token = nuevo || prev?.token || '';
       if (!token) return bad(res, 400, 'Falta el token de Traccar.');
       const { error } = await admin.from('gps_config').upsert({ agency_id: b.agency_id, url: u, token, activo: b.activo !== 'false' && (b.activo as unknown) !== false, updated_at: new Date().toISOString() });
